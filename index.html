@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Conselho de Classe — E.E. José Theodoro de Moraes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS para importação de Excel (.xlsx) do Mapão da SED -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <!-- Cliente Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #edf2f7;
+    }
+    .box-pill {
+      width: 58px;
+      height: clamp(32px, 3.8vh, 40px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: clamp(0.95rem, 1.75vh, 1.12rem);
+      user-select: all;
+      transition: all 0.15s ease;
+    }
+    .box-input {
+      width: 58px;
+      height: clamp(32px, 3.8vh, 40px);
+      text-align: center;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: clamp(0.95rem, 1.75vh, 1.12rem);
+      border: 2px solid #3b82f6;
+      background-color: #eff6ff;
+      color: #1e3a8a;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+    .box-input:focus {
+      border-color: #1d4ed8;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.3s ease-in-out;
+    }
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800">
+
+  <!-- ==================== 1. TELA DE LOGIN ==================== -->
+  <div id="loginScreen" class="min-h-screen relative overflow-hidden flex items-center justify-center px-4 py-10 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
+    <!-- Detalhes decorativos de fundo -->
+    <div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-28 -right-24 w-[28rem] h-[28rem] rounded-full bg-indigo-500/20 blur-3xl"></div>
+    <div class="pointer-events-none absolute inset-0 opacity-[0.04]" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+    <div class="relative z-10 w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden shadow-2xl border border-white/15 bg-white/95 backdrop-blur-xl">
+      
+      <!-- Painel Institucional Esquerdo -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-950 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+        <div class="pointer-events-none absolute -right-12 -bottom-12 w-48 h-48 rounded-full bg-white/10 blur-2xl"></div>
+        
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-blue-100 text-xs font-semibold tracking-wide mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Ensino Integral &amp; Regular
+          </div>
+
+          <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-sm flex items-center justify-center mb-5 shadow-lg">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">
+            E.E. José Theodoro de Moraes
+          </h2>
+          <p class="text-blue-100/90 text-sm mt-3 leading-relaxed">
+            Ambiente integrado para acompanhamento pedagógico, análise de rendimento, frequência e registros do Conselho de Classe.
+          </p>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-white/15 space-y-2.5 text-xs text-blue-100/85">
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center text-emerald-300 font-bold">✓</span>
+            <span>Projeção otimizada para Data Show</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center text-emerald-300 font-bold">✓</span>
+            <span>Visão individual e Mapão Consolidado</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center text-emerald-300 font-bold">✓</span>
+            <span>Acesso personalizado por docente</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel de Login Direito -->
+      <div id="loginCard" class="lg:col-span-7 bg-white p-8 sm:p-11 flex flex-col justify-center">
+        <div class="mb-7">
+          <span class="text-xs font-bold uppercase tracking-widest text-blue-600">Bem-vindo(a)</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tracking-tight">
+            Portal do Conselho de Classe
+          </h1>
+          <p class="text-sm text-slate-500 mt-1.5">
+            Insira suas credenciais institucionais para acessar suas turmas.
+          </p>
+        </div>
+
+        <form id="loginForm" class="space-y-5">
+          <div>
+            <label for="loginUser" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Usuário (Docente ou Coordenação)
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </span>
+              <input id="loginUser" type="text" autocomplete="off" required
+                class="w-full pl-10 pr-4 py-3 text-sm font-medium text-slate-800 bg-slate-50/80 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition"
+                placeholder="Ex.: Nome do docente" />
+            </div>
+          </div>
+
+          <div>
+            <label for="loginPass" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Senha de Acesso
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </span>
+              <input id="loginPass" type="password" autocomplete="current-password" required
+                class="w-full pl-10 pr-11 py-3 text-sm font-medium text-slate-800 bg-slate-50/80 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition"
+                placeholder="••••••••" />
+              <button type="button" id="togglePassVisibility" aria-label="Mostrar ou ocultar senha"
+                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition">
+                <svg id="eyeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="loginError" class="hidden flex items-start gap-2 text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
+            <span class="font-bold">⚠️</span>
+            <span>Login ou senha incorretos. Verifique a 1ª letra Maiúscula e o restante minúsculo.</span>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 px-5 bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-md shadow-blue-600/20 flex items-center justify-center gap-2 transition cursor-pointer">
+            <span>Acessar Portal</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </form>
+
+        <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+          <span>Acesso restrito ao corpo docente</span>
+          <span class="font-medium text-slate-500">JTM • Conselho de Classe</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== 2. MENU DAS SALAS ==================== -->
+  <div id="classesScreen" class="hidden min-h-screen py-8 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto">
+      
+      <!-- Top Bar -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:px-8 mb-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="userRoleBadge" class="px-2.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md">
+              Acesso Liberado
+            </span>
+            <span id="supabaseStatusBadge" class="px-2.5 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 rounded-md">
+              Banco Local
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">E.E. José Theodoro de Moraes</h1>
+          <p id="classesSubtitle" class="text-sm text-slate-500">Selecione uma turma abaixo para consultar notas, faltas e AC</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+          <button id="exportPdfBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition" title="Gera o relatório consolidado em PDF com Destaques, Indisciplina e Perfil de todas as salas">
+            <span>📄</span> Exportar Relatório (PDF)
+          </button>
+
+          <button id="exportHtmlBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition" title="Baixa uma cópia do arquivo HTML já com todos os mapões e registros embutidos dentro dele">
+            <span>📥</span> Baixar Portal com Dados Salvos
+          </button>
+
+          <label id="importXlsxLabel" class="hidden cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg transition" title="Importar ou substituir arquivos Excel (.xlsx) dos mapões da SED">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Carregar / Atualizar Mapões (.xlsx)
+            <input type="file" id="xlsxFileInput" accept=".xlsx,.xls" multiple class="hidden" />
+          </label>
+
+          <button id="logoutBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition">
+            Sair
+          </button>
+        </div>
+      </div>
+
+      <!-- Classes Grid (Filtrado por Professor ou todas as 13 para Coordenação) -->
+      <div id="classesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== 3. TELA DO ESTUDANTE & CONSELHO ==================== -->
+  <div id="studentScreen" class="hidden min-h-screen lg:h-screen lg:overflow-hidden py-2 px-2 sm:px-4 flex flex-col">
+    <div class="w-full max-w-[1600px] mx-auto flex-1 flex flex-col min-h-0">
+      
+      <!-- Top Back Bar & Tab -->
+      <div class="flex flex-wrap items-end justify-between gap-2 px-1 shrink-0">
+        <div class="flex items-end gap-2 max-w-full">
+          <button id="backToClassesBtn" type="button" class="mb-1 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg shadow-sm transition shrink-0">
+            <span>←</span> Minhas Salas
+          </button>
+
+          <div class="bg-white border-t border-x border-slate-200 rounded-t-xl px-3.5 py-1.5 shadow-sm flex items-center gap-2.5 min-w-0">
+            <div class="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-slate-800 truncate" id="tabStudentName">Nº 01 — Estudante</p>
+              <p class="text-[11px] text-slate-500 truncate" id="tabMeta">Chamada Nº 01 • Turma</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controles Direita: Botão Mapão Geral + Registro da Sala + Dropdown Estudante -->
+        <div class="flex flex-wrap items-center gap-2 pb-1">
+          <button id="toggleMapaoGeralBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg shadow-sm transition" title="Ver todos os alunos e notas da sala em formato de tabela/mapão">
+            <span>📊</span> Mapão Geral da Sala
+          </button>
+
+          <button id="toggleRegistroBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg shadow-sm transition">
+            <span>📋</span> Fechamento da Sala
+          </button>
+
+          <select id="studentSelect" aria-label="Selecionar estudante ativo" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 max-w-[260px] sm:max-w-sm">
+          </select>
+        </div>
+      </div>
+
+      <!-- Main Student Card -->
+      <div id="mainStudentCard" class="bg-white border border-slate-200 rounded-b-2xl rounded-tr-2xl shadow-sm overflow-hidden flex-1 flex flex-col min-h-0">
+        
+        <!-- Navigation & Centered Student Name (Compacto para caber tudo sem rolar) -->
+        <div class="px-4 sm:px-6 py-2.5 border-b border-slate-100 shrink-0">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-2">
+            <button id="prevBtn" type="button" class="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 active:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition">
+              <span>◀</span> Estudante Anterior
+            </button>
+
+            <div class="text-center px-2">
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <span id="chamadaBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                  Chamada Nº 01
+                </span>
+                <span id="classBadge" class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                  1º B Integral
+                </span>
+                <span class="text-xs text-slate-400 hidden sm:inline">•</span>
+                <span id="studentCounter" class="text-xs font-semibold text-slate-700">Estudante Ativo 1 de 19</span>
+                <span class="text-xs text-slate-400">•</span>
+                <span id="studentTotals" class="text-xs font-medium text-slate-600">Total Faltas: 0 • Frequência: 100%</span>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center gap-3 mt-1">
+                <h1 id="mainStudentName" class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                  NOME DO ESTUDANTE
+                </h1>
+
+                <!-- Barra Exclusiva da Coordenação para Editar Notas/Faltas -->
+                <div id="coordEditBar" class="hidden inline-flex flex-wrap items-center justify-center gap-1.5">
+                  <button id="toggleEditGradesBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-md transition">
+                    <span>✏️</span> Alterar Notas / Faltas
+                  </button>
+                  <button id="saveGradesBtn" type="button" class="hidden inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-md shadow-sm transition">
+                    <span>💾</span> Salvar
+                  </button>
+                  <button id="cancelEditGradesBtn" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-md transition">
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button id="nextBtn" type="button" class="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 active:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition">
+              Próximo Estudante <span>▶</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Two-Column Subjects Grid (Layout Uniforme Widescreen + Letras Maiores) -->
+        <div class="px-4 sm:px-6 py-2.5 flex-1 flex flex-col justify-center min-h-0 overflow-y-auto lg:overflow-hidden bg-slate-50/40">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-3 h-full max-h-[780px] items-stretch">
+            <div class="bg-white border border-slate-200/90 rounded-xl p-3 sm:px-4 shadow-xs flex flex-col justify-between">
+              <div class="flex items-center justify-between pb-2 mb-1 border-b-2 border-slate-200 text-xs sm:text-sm font-extrabold text-slate-600 uppercase tracking-wider shrink-0">
+                <span>Disciplina</span>
+                <div class="flex items-center gap-2.5 pr-1">
+                  <span class="w-[58px] text-center">Nota</span>
+                  <span class="w-[58px] text-center">Faltas</span>
+                  <span class="w-[58px] text-center">AC</span>
+                </div>
+              </div>
+              <div id="leftColumnList" class="flex-1 flex flex-col justify-evenly divide-y divide-slate-100"></div>
+            </div>
+
+            <div class="bg-white border border-slate-200/90 rounded-xl p-3 sm:px-4 shadow-xs flex flex-col justify-between">
+              <div class="flex items-center justify-between pb-2 mb-1 border-b-2 border-slate-200 text-xs sm:text-sm font-extrabold text-slate-600 uppercase tracking-wider shrink-0">
+                <span>Disciplina</span>
+                <div class="flex items-center gap-2.5 pr-1">
+                  <span class="w-[58px] text-center">Nota</span>
+                  <span class="w-[58px] text-center">Faltas</span>
+                  <span class="w-[58px] text-center">AC</span>
+                </div>
+              </div>
+              <div id="rightColumnList" class="flex-1 flex flex-col justify-evenly divide-y divide-slate-100"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Legend -->
+        <div class="bg-slate-50 px-4 sm:px-6 py-1.5 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-1 text-[11px] sm:text-xs text-slate-500 shrink-0">
+          <div>
+            <strong class="font-semibold text-slate-700">E.E. José Theodoro de Moraes</strong> • Modo Projeção Data Show
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-x-4">
+            <span><strong>Nota:</strong> Menção/Conceito (ET, ES, EP)</span>
+            <span><strong>AC:</strong> Ausência Compensada</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==================== PAINEL DO MAPÃO GERAL DA SALA (VISÃO TABELA COMPLETA) ==================== -->
+      <div id="mapaoGeralPanel" class="hidden bg-white border border-sky-200 rounded-b-2xl rounded-tr-2xl shadow-sm flex-1 flex flex-col min-h-0 overflow-hidden">
+        <div class="px-4 sm:px-6 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-sky-50/40">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-bold bg-sky-100 text-sky-800 rounded-md">Mapão Consolidado</span>
+              <h2 id="mapaoGeralTitle" class="text-base sm:text-lg font-bold text-slate-900">Mapão Geral da Turma</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Acompanhe todas as notas (N) e faltas (F) da turma • Clique no nome do estudante para abrir a ficha individual
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="mapaoSearchInput" type="text" placeholder="Filtrar aluno por nome..."
+              class="text-xs bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 w-48 sm:w-60" />
+
+            <button id="closeMapaoGeralBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition">
+              <span>◀</span> Visão Individual
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-auto min-h-0">
+          <table id="mapaoGeralTable" class="w-full border-collapse text-left text-sm">
+            <thead id="mapaoGeralThead" class="bg-slate-100 text-slate-700 sticky top-0 z-20 shadow-sm"></thead>
+            <tbody id="mapaoGeralTbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+
+        <div class="bg-slate-50 px-4 sm:px-6 py-1.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 shrink-0">
+          <span><strong>Legenda:</strong> Cada disciplina exibe <strong>Nota</strong> e <strong>Faltas</strong> lado a lado • Notas vermelhas indicam rendimento abaixo de 5,0</span>
+          <span id="mapaoGeralCount" class="font-semibold text-slate-700">0 estudantes</span>
+        </div>
+      </div>
+
+      <!-- ==================== PAINEL DO REGISTRO DA SALA (DESTAQUES, INDISCIPLINA, PERFIL) ==================== -->
+      <div id="registroSalaPanel" class="hidden bg-white border border-indigo-200 rounded-b-2xl rounded-tr-2xl shadow-sm p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-bold bg-indigo-100 text-indigo-800 rounded-md">Conselho de Classe</span>
+              <h2 id="registroSalaTitle" class="text-lg sm:text-xl font-bold text-slate-900">Registro da Turma</h2>
+            </div>
+            <p id="registroSalaHint" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Informações consolidadas da turma para projeção e ata do conselho
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="saveRegistroBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition">
+              <span>💾</span> Salvar Registro da Sala
+            </button>
+            <button id="closeRegistroBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg transition">
+              <span>◀</span> Voltar ao Último Aluno
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- 1. Alunos Destaques -->
+          <div class="bg-emerald-50/50 border border-emerald-200 rounded-xl p-4 flex flex-col">
+            <!-- Botão Adicionar ACIMA da informação -->
+            <div id="destaquesQuickAdd" class="hidden mb-3 pb-2.5 border-b border-emerald-200/80 flex gap-1.5">
+              <select id="selectDestaqueAluno" class="flex-1 text-xs bg-white border border-emerald-300 rounded-lg px-2 py-2 text-slate-700 font-medium">
+                <option value="">Selecionar aluno destaque...</option>
+              </select>
+              <button type="button" id="addDestaqueBtn" class="px-3 py-2 text-xs font-bold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 shrink-0 shadow-sm transition">
+                + Adicionar
+              </button>
+            </div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="alunosDestaquesInput" class="text-sm sm:text-base font-bold text-emerald-900 flex items-center gap-1.5">
+                <span>⭐</span> Alunos Destaques
+              </label>
+            </div>
+            <textarea id="alunosDestaquesInput" rows="5"
+              class="w-full flex-1 text-sm sm:text-base bg-white border border-emerald-200 rounded-lg p-3 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:bg-white/80 disabled:text-slate-800"
+              placeholder="Nenhum aluno destaque registrado para esta turma."></textarea>
+          </div>
+
+          <!-- 2. Alunos com Indisciplina -->
+          <div class="bg-rose-50/50 border border-rose-200 rounded-xl p-4 flex flex-col">
+            <!-- Botão Adicionar ACIMA da informação -->
+            <div id="indisciplinaQuickAdd" class="hidden mb-3 pb-2.5 border-b border-rose-200/80 flex gap-1.5">
+              <select id="selectIndisciplinaAluno" class="flex-1 text-xs bg-white border border-rose-300 rounded-lg px-2 py-2 text-slate-700 font-medium">
+                <option value="">Selecionar aluno com indisciplina...</option>
+              </select>
+              <button type="button" id="addIndisciplinaBtn" class="px-3 py-2 text-xs font-bold bg-rose-600 text-white rounded-lg hover:bg-rose-700 shrink-0 shadow-sm transition">
+                + Adicionar
+              </button>
+            </div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="alunosIndisciplinaInput" class="text-sm sm:text-base font-bold text-rose-900 flex items-center gap-1.5">
+                <span>⚠️</span> Alunos com Indisciplina
+              </label>
+            </div>
+            <textarea id="alunosIndisciplinaInput" rows="5"
+              class="w-full flex-1 text-sm sm:text-base bg-white border border-rose-200 rounded-lg p-3 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:bg-white/80 disabled:text-slate-800"
+              placeholder="Nenhum registro de indisciplina para esta turma."></textarea>
+          </div>
+
+          <!-- 3. Perfil da Sala -->
+          <div class="bg-sky-50/50 border border-sky-200 rounded-xl p-4 flex flex-col">
+            <!-- Botão Adicionar ACIMA da informação -->
+            <div id="perfilQuickAdd" class="hidden mb-3 pb-2.5 border-b border-sky-200/80 flex gap-1.5">
+              <select id="selectPerfilPadrao" class="flex-1 text-xs bg-white border border-sky-300 rounded-lg px-2 py-2 text-slate-700 font-medium">
+                <option value="">Selecionar observação rápida...</option>
+                <option value="Turma participativa e engajada nas atividades propostas.">Turma participativa e engajada</option>
+                <option value="Turma agitada, necessitando de mediação constante e combinados em sala.">Turma agitada (necessita mediação)</option>
+                <option value="Baixa entrega de atividades / tarefas de casa por parte de um grupo.">Baixa entrega de atividades</option>
+                <option value="Boa frequência geral e bom relacionamento interpessoal.">Boa frequência e bom relacionamento</option>
+                <option value="Atenção especial às faltas excessivas e recomposição de aprendizagem.">Atenção às faltas e recomposição</option>
+              </select>
+              <button type="button" id="addPerfilBtn" class="px-3 py-2 text-xs font-bold bg-sky-600 text-white rounded-lg hover:bg-sky-700 shrink-0 shadow-sm transition">
+                + Adicionar
+              </button>
+            </div>
+            <div class="flex items-center justify-between mb-2">
+              <label for="perfilSalaInput" class="text-sm sm:text-base font-bold text-sky-900 flex items-center gap-1.5">
+                <span>🏫</span> Perfil da Sala
+              </label>
+            </div>
+            <textarea id="perfilSalaInput" rows="5"
+              class="w-full flex-1 text-sm sm:text-base bg-white border border-sky-200 rounded-lg p-3 text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:bg-white/80 disabled:text-slate-800"
+              placeholder="Descreva o perfil geral da sala (participação, frequência, pontos de atenção pedagógica)..."></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ==================== CONFIGURAÇÃO DO SUPABASE ====================
+    const SUPABASE_URL = "https://kskbgbicwbklvrurkoar.supabase.co";
+    // Cole abaixo a sua chave 'anon public' (Project Settings > API no Supabase)
+    const SUPABASE_KEY = "sb_publishable_9b92B1w5c7Jq1UXiSZu8Lg_hkgGkbYf";
+
+    let supabaseClient = null;
+    if (SUPABASE_KEY && SUPABASE_KEY !== "COLE_SUA_CHAVE_ANON_AQUI" && window.supabase) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    }
+
+    // ==================== DADOS REAIS DO MAPÃO (1º B) ====================
+    const REAL_1B_STUDENTS = [{"num": 1, "name": "ALEJANDRO PIETRO SILVA DOS SANTOS", "tf": 65, "fre": "86%", "grades": [{"subject": "Arte", "m": "6", "f": "3", "ac": "0"}, {"subject": "Biologia", "m": "7", "f": "4", "ac": "0"}, {"subject": "Educação Financeira", "m": "8", "f": "2", "ac": "0"}, {"subject": "Educação Física", "m": "8", "f": "0", "ac": "0"}, {"subject": "Eletivas", "m": "10", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ET", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "10", "f": "4", "ac": "0"}, {"subject": "Física", "m": "7", "f": "3", "ac": "0"}, {"subject": "Geografia", "m": "8", "f": "4", "ac": "0"}, {"subject": "História", "m": "10", "f": "4", "ac": "0"}, {"subject": "Língua Inglesa", "m": "8", "f": "2", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "8", "f": "9", "ac": "0"}, {"subject": "Matemática", "m": "6", "f": "10", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "3", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "8", "f": "2", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "7", "f": "1", "ac": "0"}, {"subject": "Projeto de Vida", "m": "8", "f": "2", "ac": "0"}, {"subject": "Química", "m": "6", "f": "4", "ac": "0"}, {"subject": "Redação e Leitura", "m": "7", "f": "2", "ac": "0"}, {"subject": "Robótica", "m": "9", "f": "6", "ac": "0"}]}, {"num": 2, "name": "ALLAN JUNIOR VIEIRA DE JESUS", "tf": 28, "fre": "94%", "grades": [{"subject": "Arte", "m": "7", "f": "1", "ac": "0"}, {"subject": "Biologia", "m": "7", "f": "4", "ac": "0"}, {"subject": "Educação Financeira", "m": "5", "f": "0", "ac": "0"}, {"subject": "Educação Física", "m": "8", "f": "0", "ac": "0"}, {"subject": "Eletivas", "m": "5", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ES", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "7", "f": "2", "ac": "0"}, {"subject": "Física", "m": "6", "f": "0", "ac": "0"}, {"subject": "Geografia", "m": "6", "f": "4", "ac": "0"}, {"subject": "História", "m": "7", "f": "2", "ac": "0"}, {"subject": "Língua Inglesa", "m": "7", "f": "0", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "6", "f": "0", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "4", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "1", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "6", "f": "1", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "7", "f": "1", "ac": "0"}, {"subject": "Projeto de Vida", "m": "6", "f": "0", "ac": "0"}, {"subject": "Química", "m": "6", "f": "4", "ac": "0"}, {"subject": "Redação e Leitura", "m": "7", "f": "2", "ac": "0"}, {"subject": "Robótica", "m": "7", "f": "2", "ac": "0"}]}, {"num": 3, "name": "ANA CLARA MONTEIRO DOS ANJOS", "tf": 9, "fre": "98%", "grades": [{"subject": "Arte", "m": "9", "f": "0", "ac": "0"}, {"subject": "Biologia", "m": "8", "f": "0", "ac": "0"}, {"subject": "Educação Financeira", "m": "8", "f": "2", "ac": "0"}, {"subject": "Educação Física", "m": "8", "f": "0", "ac": "0"}, {"subject": "Eletivas", "m": "10", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ES", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "9", "f": "0", "ac": "0"}, {"subject": "Física", "m": "6", "f": "0", "ac": "0"}, {"subject": "Geografia", "m": "8", "f": "2", "ac": "0"}, {"subject": "História", "m": "9", "f": "0", "ac": "0"}, {"subject": "Língua Inglesa", "m": "9", "f": "0", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "9", "f": "2", "ac": "0"}, {"subject": "Matemática", "m": "6", "f": "2", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "6", "f": "0", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "8", "f": "0", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "9", "f": "1", "ac": "0"}, {"subject": "Projeto de Vida", "m": "8", "f": "0", "ac": "0"}, {"subject": "Química", "m": "8", "f": "0", "ac": "0"}, {"subject": "Redação e Leitura", "m": "8", "f": "0", "ac": "0"}, {"subject": "Robótica", "m": "9", "f": "0", "ac": "0"}]}, {"num": 5, "name": "AQUILES RICHARD SILVA DOS SANTOS", "tf": 69, "fre": "85%", "grades": [{"subject": "Arte", "m": "5", "f": "2", "ac": "0"}, {"subject": "Biologia", "m": "7", "f": "5", "ac": "0"}, {"subject": "Educação Financeira", "m": "5", "f": "6", "ac": "0"}, {"subject": "Educação Física", "m": "7", "f": "2", "ac": "0"}, {"subject": "Eletivas", "m": "7", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ET", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "6", "f": "2", "ac": "0"}, {"subject": "Física", "m": "7", "f": "3", "ac": "0"}, {"subject": "Geografia", "m": "5", "f": "2", "ac": "0"}, {"subject": "História", "m": "7", "f": "6", "ac": "0"}, {"subject": "Língua Inglesa", "m": "2", "f": "2", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "5", "f": "7", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "10", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "3", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "7", "f": "3", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "7", "f": "1", "ac": "0"}, {"subject": "Projeto de Vida", "m": "7", "f": "1", "ac": "0"}, {"subject": "Química", "m": "5", "f": "4", "ac": "0"}, {"subject": "Redação e Leitura", "m": "6", "f": "4", "ac": "0"}, {"subject": "Robótica", "m": "9", "f": "6", "ac": "3"}]}, {"num": 6, "name": "CARLOS RAFAEL SANCHES MARREIRO", "tf": 7, "fre": "98%", "grades": [{"subject": "Arte", "m": "8", "f": "0", "ac": "0"}, {"subject": "Biologia", "m": "8", "f": "0", "ac": "0"}, {"subject": "Educação Financeira", "m": "7", "f": "0", "ac": "0"}, {"subject": "Educação Física", "m": "9", "f": "0", "ac": "0"}, {"subject": "Eletivas", "m": "10", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "EP", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "9", "f": "0", "ac": "0"}, {"subject": "Física", "m": "6", "f": "1", "ac": "0"}, {"subject": "Geografia", "m": "6", "f": "0", "ac": "0"}, {"subject": "História", "m": "8", "f": "0", "ac": "0"}, {"subject": "Língua Inglesa", "m": "9", "f": "0", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "8", "f": "0", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "2", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "0", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "7", "f": "0", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "7", "f": "0", "ac": "0"}, {"subject": "Projeto de Vida", "m": "8", "f": "0", "ac": "0"}, {"subject": "Química", "m": "6", "f": "2", "ac": "0"}, {"subject": "Redação e Leitura", "m": "9", "f": "2", "ac": "0"}, {"subject": "Robótica", "m": "8", "f": "0", "ac": "0"}]}, {"num": 7, "name": "CHRISTOFER HENRIQUE BARBOSA ALVES", "tf": 154, "fre": "66%", "grades": [{"subject": "Arte", "m": "5", "f": "6", "ac": "0"}, {"subject": "Biologia", "m": "8", "f": "8", "ac": "0"}, {"subject": "Educação Financeira", "m": "5", "f": "6", "ac": "0"}, {"subject": "Educação Física", "m": "6", "f": "8", "ac": "0"}, {"subject": "Eletivas", "m": "5", "f": "2", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "EP", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "5", "f": "10", "ac": "4"}, {"subject": "Física", "m": "6", "f": "9", "ac": "0"}, {"subject": "Geografia", "m": "3", "f": "10", "ac": "4"}, {"subject": "História", "m": "5", "f": "8", "ac": "0"}, {"subject": "Língua Inglesa", "m": "4", "f": "12", "ac": "6"}, {"subject": "Língua Portuguesa", "m": "5", "f": "19", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "20", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "4", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "5", "f": "2", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "6", "f": "5", "ac": "0"}, {"subject": "Projeto de Vida", "m": "6", "f": "3", "ac": "0"}, {"subject": "Química", "m": "5", "f": "8", "ac": "4"}, {"subject": "Redação e Leitura", "m": "5", "f": "8", "ac": "4"}, {"subject": "Robótica", "m": "7", "f": "6", "ac": "0"}]}, {"num": 8, "name": "FÁTIMA BEATRIZ PIRES DOS SANTOS", "tf": 17, "fre": "96%", "grades": [{"subject": "Arte", "m": "9", "f": "0", "ac": "0"}, {"subject": "Biologia", "m": "9", "f": "4", "ac": "0"}, {"subject": "Educação Financeira", "m": "8", "f": "2", "ac": "0"}, {"subject": "Educação Física", "m": "9", "f": "0", "ac": "0"}, {"subject": "Eletivas", "m": "10", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ES", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "10", "f": "0", "ac": "0"}, {"subject": "Física", "m": "7", "f": "2", "ac": "0"}, {"subject": "Geografia", "m": "9", "f": "0", "ac": "0"}, {"subject": "História", "m": "10", "f": "0", "ac": "0"}, {"subject": "Língua Inglesa", "m": "10", "f": "2", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "10", "f": "2", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "0", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "6", "f": "0", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "8", "f": "0", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "9", "f": "1", "ac": "0"}, {"subject": "Projeto de Vida", "m": "8", "f": "0", "ac": "0"}, {"subject": "Química", "m": "6", "f": "0", "ac": "0"}, {"subject": "Redação e Leitura", "m": "8", "f": "2", "ac": "0"}, {"subject": "Robótica", "m": "9", "f": "2", "ac": "0"}]}, {"num": 9, "name": "GABRIEL HENRIQUE DE SOUZA VASCONCELOS", "tf": 48, "fre": "89%", "grades": [{"subject": "Arte", "m": "5", "f": "5", "ac": "0"}, {"subject": "Biologia", "m": "8", "f": "0", "ac": "0"}, {"subject": "Educação Financeira", "m": "5", "f": "2", "ac": "0"}, {"subject": "Educação Física", "m": "8", "f": "2", "ac": "0"}, {"subject": "Eletivas", "m": "5", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "EP", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "5", "f": "2", "ac": "0"}, {"subject": "Física", "m": "5", "f": "3", "ac": "0"}, {"subject": "Geografia", "m": "5", "f": "2", "ac": "0"}, {"subject": "História", "m": "5", "f": "4", "ac": "0"}, {"subject": "Língua Inglesa", "m": "5", "f": "2", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "6", "f": "3", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "4", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "2", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "7", "f": "2", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "6", "f": "1", "ac": "0"}, {"subject": "Projeto de Vida", "m": "5", "f": "2", "ac": "0"}, {"subject": "Química", "m": "8", "f": "2", "ac": "0"}, {"subject": "Redação e Leitura", "m": "6", "f": "6", "ac": "3"}, {"subject": "Robótica", "m": "8", "f": "4", "ac": "0"}]}, {"num": 11, "name": "GABRIELA RODRIGUES FERREIRA", "tf": 73, "fre": "84%", "grades": [{"subject": "Arte", "m": "7", "f": "6", "ac": "0"}, {"subject": "Biologia", "m": "8", "f": "2", "ac": "0"}, {"subject": "Educação Financeira", "m": "6", "f": "10", "ac": "0"}, {"subject": "Educação Física", "m": "9", "f": "0", "ac": "0"}, {"subject": "Eletivas", "m": "5", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ET", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "7", "f": "2", "ac": "0"}, {"subject": "Física", "m": "5", "f": "6", "ac": "4"}, {"subject": "Geografia", "m": "6", "f": "2", "ac": "0"}, {"subject": "História", "m": "7", "f": "4", "ac": "0"}, {"subject": "Língua Inglesa", "m": "7", "f": "2", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "6", "f": "7", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "8", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "6", "f": "3", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "8", "f": "3", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "7", "f": "1", "ac": "0"}, {"subject": "Projeto de Vida", "m": "8", "f": "1", "ac": "0"}, {"subject": "Química", "m": "6", "f": "2", "ac": "0"}, {"subject": "Redação e Leitura", "m": "8", "f": "8", "ac": "4"}, {"subject": "Robótica", "m": "6", "f": "6", "ac": "0"}]}, {"num": 12, "name": "GABRIELLY VITÓRIA ARRIBERTI", "tf": 157, "fre": "65%", "grades": [{"subject": "Arte", "m": "6", "f": "10", "ac": "0"}, {"subject": "Biologia", "m": "8", "f": "10", "ac": "4"}, {"subject": "Educação Financeira", "m": "5", "f": "14", "ac": "0"}, {"subject": "Educação Física", "m": "7", "f": "4", "ac": "0"}, {"subject": "Eletivas", "m": "5", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "EP", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "9", "f": "6", "ac": "0"}, {"subject": "Física", "m": "7", "f": "9", "ac": "0"}, {"subject": "Geografia", "m": "4", "f": "6", "ac": "0"}, {"subject": "História", "m": "7", "f": "8", "ac": "4"}, {"subject": "Língua Inglesa", "m": "7", "f": "8", "ac": "3"}, {"subject": "Língua Portuguesa", "m": "6", "f": "24", "ac": "8"}, {"subject": "Matemática", "m": "5", "f": "18", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "4", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "6", "f": "3", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "5", "f": "1", "ac": "0"}, {"subject": "Projeto de Vida", "m": "6", "f": "4", "ac": "0"}, {"subject": "Química", "m": "6", "f": "10", "ac": "0"}, {"subject": "Redação e Leitura", "m": "7", "f": "12", "ac": "6"}, {"subject": "Robótica", "m": "8", "f": "6", "ac": "0"}]}, {"num": 15, "name": "JEAN CARLOS DA SILVA LEOPOLDINO", "tf": 7, "fre": "98%", "grades": [{"subject": "Arte", "m": "6", "f": "0", "ac": "0"}, {"subject": "Biologia", "m": "7", "f": "0", "ac": "0"}, {"subject": "Educação Financeira", "m": "5", "f": "4", "ac": "0"}, {"subject": "Educação Física", "m": "8", "f": "0", "ac": "0"}, {"subject": "Eletivas", "m": "5", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "EP", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "6", "f": "0", "ac": "0"}, {"subject": "Física", "m": "7", "f": "0", "ac": "0"}, {"subject": "Geografia", "m": "5", "f": "0", "ac": "0"}, {"subject": "História", "m": "6", "f": "0", "ac": "0"}, {"subject": "Língua Inglesa", "m": "5", "f": "0", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "6", "f": "1", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "0", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "0", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "7", "f": "0", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "6", "f": "0", "ac": "0"}, {"subject": "Projeto de Vida", "m": "8", "f": "0", "ac": "0"}, {"subject": "Química", "m": "6", "f": "0", "ac": "0"}, {"subject": "Redação e Leitura", "m": "6", "f": "0", "ac": "0"}, {"subject": "Robótica", "m": "6", "f": "2", "ac": "0"}]}, {"num": 18, "name": "JÚLIA MELISSA MARTINS DA SILVA", "tf": 114, "fre": "75%", "grades": [{"subject": "Arte", "m": "7", "f": "6", "ac": "0"}, {"subject": "Biologia", "m": "7", "f": "6", "ac": "0"}, {"subject": "Educação Financeira", "m": "5", "f": "8", "ac": "0"}, {"subject": "Educação Física", "m": "6", "f": "6", "ac": "0"}, {"subject": "Eletivas", "m": "10", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ES", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "5", "f": "10", "ac": "5"}, {"subject": "Física", "m": "6", "f": "6", "ac": "0"}, {"subject": "Geografia", "m": "5", "f": "12", "ac": "4"}, {"subject": "História", "m": "5", "f": "9", "ac": "0"}, {"subject": "Língua Inglesa", "m": "8", "f": "6", "ac": "1"}, {"subject": "Língua Portuguesa", "m": "5", "f": "10", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "10", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "6", "f": "3", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "5", "f": "3", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "6", "f": "2", "ac": "0"}, {"subject": "Projeto de Vida", "m": "6", "f": "3", "ac": "0"}, {"subject": "Química", "m": "6", "f": "4", "ac": "0"}, {"subject": "Redação e Leitura", "m": "7", "f": "6", "ac": "3"}, {"subject": "Robótica", "m": "7", "f": "4", "ac": "0"}]}, {"num": 21, "name": "LUÍS FERNANDO BARBOZA", "tf": 63, "fre": "86%", "grades": [{"subject": "Arte", "m": "8", "f": "4", "ac": "0"}, {"subject": "Biologia", "m": "7", "f": "5", "ac": "0"}, {"subject": "Educação Financeira", "m": "5", "f": "4", "ac": "0"}, {"subject": "Educação Física", "m": "8", "f": "0", "ac": "0"}, {"subject": "Eletivas", "m": "5", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ES", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "6", "f": "6", "ac": "0"}, {"subject": "Física", "m": "6", "f": "1", "ac": "0"}, {"subject": "Geografia", "m": "5", "f": "6", "ac": "0"}, {"subject": "História", "m": "7", "f": "2", "ac": "0"}, {"subject": "Língua Inglesa", "m": "5", "f": "0", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "5", "f": "8", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "10", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "1", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "6", "f": "1", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "6", "f": "0", "ac": "0"}, {"subject": "Projeto de Vida", "m": "6", "f": "3", "ac": "0"}, {"subject": "Química", "m": "6", "f": "6", "ac": "0"}, {"subject": "Redação e Leitura", "m": "5", "f": "4", "ac": "0"}, {"subject": "Robótica", "m": "8", "f": "2", "ac": "0"}]}, {"num": 22, "name": "LUÍS FERNANDO SALES DE ARAUJO", "tf": 22, "fre": "95%", "grades": [{"subject": "Arte", "m": "5", "f": "1", "ac": "0"}, {"subject": "Biologia", "m": "7", "f": "2", "ac": "0"}, {"subject": "Educação Financeira", "m": "5", "f": "2", "ac": "0"}, {"subject": "Educação Física", "m": "7", "f": "0", "ac": "0"}, {"subject": "Eletivas", "m": "5", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ET", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "6", "f": "2", "ac": "0"}, {"subject": "Física", "m": "6", "f": "0", "ac": "0"}, {"subject": "Geografia", "m": "5", "f": "2", "ac": "0"}, {"subject": "História", "m": "7", "f": "0", "ac": "0"}, {"subject": "Língua Inglesa", "m": "5", "f": "0", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "6", "f": "5", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "4", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "0", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "6", "f": "0", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "6", "f": "0", "ac": "0"}, {"subject": "Projeto de Vida", "m": "8", "f": "0", "ac": "0"}, {"subject": "Química", "m": "6", "f": "4", "ac": "0"}, {"subject": "Redação e Leitura", "m": "5", "f": "0", "ac": "0"}, {"subject": "Robótica", "m": "8", "f": "0", "ac": "0"}]}, {"num": 23, "name": "MAIZA HADASSA SILVA PEREIRA", "tf": 32, "fre": "93%", "grades": [{"subject": "Arte", "m": "7", "f": "2", "ac": "0"}, {"subject": "Biologia", "m": "8", "f": "2", "ac": "0"}, {"subject": "Educação Financeira", "m": "7", "f": "4", "ac": "0"}, {"subject": "Educação Física", "m": "9", "f": "0", "ac": "0"}, {"subject": "Eletivas", "m": "10", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ET", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "8", "f": "2", "ac": "0"}, {"subject": "Física", "m": "6", "f": "2", "ac": "0"}, {"subject": "Geografia", "m": "7", "f": "2", "ac": "0"}, {"subject": "História", "m": "8", "f": "2", "ac": "0"}, {"subject": "Língua Inglesa", "m": "7", "f": "2", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "8", "f": "2", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "2", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "6", "f": "1", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "7", "f": "1", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "8", "f": "1", "ac": "0"}, {"subject": "Projeto de Vida", "m": "5", "f": "1", "ac": "0"}, {"subject": "Química", "m": "6", "f": "0", "ac": "0"}, {"subject": "Redação e Leitura", "m": "7", "f": "4", "ac": "0"}, {"subject": "Robótica", "m": "7", "f": "2", "ac": "0"}]}, {"num": 26, "name": "NATÁLIA VENÂNCIO ERNESTO", "tf": 54, "fre": "88%", "grades": [{"subject": "Arte", "m": "8", "f": "3", "ac": "0"}, {"subject": "Biologia", "m": "7", "f": "4", "ac": "0"}, {"subject": "Educação Financeira", "m": "5", "f": "4", "ac": "0"}, {"subject": "Educação Física", "m": "8", "f": "2", "ac": "0"}, {"subject": "Eletivas", "m": "10", "f": "2", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ES", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "7", "f": "6", "ac": "0"}, {"subject": "Física", "m": "6", "f": "3", "ac": "0"}, {"subject": "Geografia", "m": "5", "f": "4", "ac": "0"}, {"subject": "História", "m": "6", "f": "2", "ac": "0"}, {"subject": "Língua Inglesa", "m": "5", "f": "2", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "5", "f": "5", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "8", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "1", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "7", "f": "1", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "7", "f": "0", "ac": "0"}, {"subject": "Projeto de Vida", "m": "8", "f": "1", "ac": "0"}, {"subject": "Química", "m": "6", "f": "4", "ac": "0"}, {"subject": "Redação e Leitura", "m": "7", "f": "2", "ac": "0"}, {"subject": "Robótica", "m": "8", "f": "0", "ac": "0"}]}, {"num": 27, "name": "RAVY HENRIQUE MOREIRA DOMINGOS", "tf": 136, "fre": "70%", "grades": [{"subject": "Arte", "m": "5", "f": "7", "ac": "0"}, {"subject": "Biologia", "m": "7", "f": "10", "ac": "4"}, {"subject": "Educação Financeira", "m": "5", "f": "10", "ac": "4"}, {"subject": "Educação Física", "m": "7", "f": "4", "ac": "0"}, {"subject": "Eletivas", "m": "10", "f": "2", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ES", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "5", "f": "8", "ac": "0"}, {"subject": "Física", "m": "5", "f": "6", "ac": "4"}, {"subject": "Geografia", "m": "5", "f": "8", "ac": "0"}, {"subject": "História", "m": "5", "f": "5", "ac": "0"}, {"subject": "Língua Inglesa", "m": "7", "f": "6", "ac": "1"}, {"subject": "Língua Portuguesa", "m": "5", "f": "20", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "16", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "6", "f": "3", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "6", "f": "3", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "6", "f": "2", "ac": "0"}, {"subject": "Projeto de Vida", "m": "5", "f": "2", "ac": "0"}, {"subject": "Química", "m": "5", "f": "10", "ac": "4"}, {"subject": "Redação e Leitura", "m": "8", "f": "8", "ac": "4"}, {"subject": "Robótica", "m": "5", "f": "6", "ac": "0"}]}, {"num": 29, "name": "SABRINA CORREA DA SILVA VALIM", "tf": 16, "fre": "96%", "grades": [{"subject": "Arte", "m": "9", "f": "0", "ac": "0"}, {"subject": "Biologia", "m": "10", "f": "2", "ac": "0"}, {"subject": "Educação Financeira", "m": "9", "f": "0", "ac": "0"}, {"subject": "Educação Física", "m": "9", "f": "2", "ac": "0"}, {"subject": "Eletivas", "m": "9", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ET", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "10", "f": "0", "ac": "0"}, {"subject": "Física", "m": "8", "f": "1", "ac": "0"}, {"subject": "Geografia", "m": "9", "f": "0", "ac": "0"}, {"subject": "História", "m": "10", "f": "2", "ac": "0"}, {"subject": "Língua Inglesa", "m": "10", "f": "2", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "9", "f": "2", "ac": "0"}, {"subject": "Matemática", "m": "8", "f": "4", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "6", "f": "1", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "9", "f": "0", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "8", "f": "0", "ac": "0"}, {"subject": "Projeto de Vida", "m": "8", "f": "0", "ac": "0"}, {"subject": "Química", "m": "9", "f": "0", "ac": "0"}, {"subject": "Redação e Leitura", "m": "8", "f": "0", "ac": "0"}, {"subject": "Robótica", "m": "10", "f": "0", "ac": "0"}]}, {"num": 30, "name": "THAYANNE KAROLINE PEREIRA MENEZES REIS", "tf": 11, "fre": "98%", "grades": [{"subject": "Arte", "m": "9", "f": "2", "ac": "0"}, {"subject": "Biologia", "m": "8", "f": "0", "ac": "0"}, {"subject": "Educação Financeira", "m": "5", "f": "2", "ac": "0"}, {"subject": "Educação Física", "m": "9", "f": "0", "ac": "0"}, {"subject": "Eletivas", "m": "5", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "ET", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "7", "f": "2", "ac": "0"}, {"subject": "Física", "m": "7", "f": "1", "ac": "0"}, {"subject": "Geografia", "m": "6", "f": "0", "ac": "0"}, {"subject": "História", "m": "7", "f": "0", "ac": "0"}, {"subject": "Língua Inglesa", "m": "5", "f": "1", "ac": "0"}, {"subject": "Língua Portuguesa", "m": "6", "f": "1", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "0", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "0", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "8", "f": "0", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "8", "f": "0", "ac": "0"}, {"subject": "Projeto de Vida", "m": "8", "f": "0", "ac": "0"}, {"subject": "Química", "m": "6", "f": "0", "ac": "0"}, {"subject": "Redação e Leitura", "m": "7", "f": "2", "ac": "0"}, {"subject": "Robótica", "m": "9", "f": "0", "ac": "0"}]}, {"num": 31, "name": "VINÍCIUS ISRAEL DOS SANTOS BELMAR", "tf": 44, "fre": "90%", "grades": [{"subject": "Arte", "m": "8", "f": "0", "ac": "0"}, {"subject": "Biologia", "m": "8", "f": "2", "ac": "0"}, {"subject": "Educação Financeira", "m": "5", "f": "2", "ac": "0"}, {"subject": "Educação Física", "m": "7", "f": "4", "ac": "0"}, {"subject": "Eletivas", "m": "5", "f": "0", "ac": "0"}, {"subject": "Esporte-Música-Arte", "m": "EP", "f": "0", "ac": "0"}, {"subject": "Filosofia", "m": "8", "f": "0", "ac": "0"}, {"subject": "Física", "m": "6", "f": "3", "ac": "0"}, {"subject": "Geografia", "m": "6", "f": "2", "ac": "0"}, {"subject": "História", "m": "8", "f": "0", "ac": "0"}, {"subject": "Língua Inglesa", "m": "7", "f": "6", "ac": "1"}, {"subject": "Língua Portuguesa", "m": "8", "f": "6", "ac": "0"}, {"subject": "Matemática", "m": "5", "f": "4", "ac": "0"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "2", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "8", "f": "1", "ac": "0"}, {"subject": "Práticas Experimentais", "m": "7", "f": "2", "ac": "0"}, {"subject": "Projeto de Vida", "m": "8", "f": "0", "ac": "0"}, {"subject": "Química", "m": "6", "f": "4", "ac": "0"}, {"subject": "Redação e Leitura", "m": "8", "f": "2", "ac": "0"}, {"subject": "Robótica", "m": "7", "f": "4", "ac": "0"}]}, {"num": 35, "name": "JÚLIO GABRIEL SILVA DE PAULA", "tf": 0, "fre": "100%", "grades": [{"subject": "Arte", "m": "-", "f": "-", "ac": "-"}, {"subject": "Biologia", "m": "-", "f": "-", "ac": "-"}, {"subject": "Educação Financeira", "m": "-", "f": "-", "ac": "-"}, {"subject": "Educação Física", "m": "-", "f": "-", "ac": "-"}, {"subject": "Eletivas", "m": "-", "f": "-", "ac": "-"}, {"subject": "Esporte-Música-Arte", "m": "-", "f": "-", "ac": "-"}, {"subject": "Filosofia", "m": "-", "f": "-", "ac": "-"}, {"subject": "Física", "m": "-", "f": "-", "ac": "-"}, {"subject": "Geografia", "m": "-", "f": "-", "ac": "-"}, {"subject": "História", "m": "-", "f": "-", "ac": "-"}, {"subject": "Língua Inglesa", "m": "-", "f": "-", "ac": "-"}, {"subject": "Língua Portuguesa", "m": "5", "f": "0", "ac": "0"}, {"subject": "Matemática", "m": "-", "f": "-", "ac": "-"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "0", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "-", "f": "-", "ac": "-"}, {"subject": "Práticas Experimentais", "m": "-", "f": "-", "ac": "-"}, {"subject": "Projeto de Vida", "m": "-", "f": "-", "ac": "-"}, {"subject": "Química", "m": "-", "f": "-", "ac": "-"}, {"subject": "Redação e Leitura", "m": "-", "f": "-", "ac": "-"}, {"subject": "Robótica", "m": "-", "f": "-", "ac": "-"}]}, {"num": 36, "name": "RENILSON DANIEL RIBEIRO DE SOUSA", "tf": 0, "fre": "100%", "grades": [{"subject": "Arte", "m": "-", "f": "-", "ac": "-"}, {"subject": "Biologia", "m": "-", "f": "-", "ac": "-"}, {"subject": "Educação Financeira", "m": "-", "f": "-", "ac": "-"}, {"subject": "Educação Física", "m": "-", "f": "-", "ac": "-"}, {"subject": "Eletivas", "m": "-", "f": "-", "ac": "-"}, {"subject": "Esporte-Música-Arte", "m": "-", "f": "-", "ac": "-"}, {"subject": "Filosofia", "m": "-", "f": "-", "ac": "-"}, {"subject": "Física", "m": "-", "f": "-", "ac": "-"}, {"subject": "Geografia", "m": "-", "f": "-", "ac": "-"}, {"subject": "História", "m": "-", "f": "-", "ac": "-"}, {"subject": "Língua Inglesa", "m": "-", "f": "-", "ac": "-"}, {"subject": "Língua Portuguesa", "m": "-", "f": "0", "ac": "0"}, {"subject": "Matemática", "m": "-", "f": "-", "ac": "-"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "5", "f": "0", "ac": "0"}, {"subject": "Orientação de Estudo - Matemática", "m": "-", "f": "-", "ac": "-"}, {"subject": "Práticas Experimentais", "m": "-", "f": "-", "ac": "-"}, {"subject": "Projeto de Vida", "m": "-", "f": "-", "ac": "-"}, {"subject": "Química", "m": "-", "f": "-", "ac": "-"}, {"subject": "Redação e Leitura", "m": "-", "f": "-", "ac": "-"}, {"subject": "Robótica", "m": "-", "f": "-", "ac": "-"}]}, {"num": 38, "name": "ISABELLA DE ORLANDO MARQUES", "tf": 0, "fre": "100%", "grades": [{"subject": "Arte", "m": "-", "f": "-", "ac": "-"}, {"subject": "Biologia", "m": "-", "f": "-", "ac": "-"}, {"subject": "Educação Financeira", "m": "-", "f": "-", "ac": "-"}, {"subject": "Educação Física", "m": "-", "f": "-", "ac": "-"}, {"subject": "Eletivas", "m": "-", "f": "-", "ac": "-"}, {"subject": "Esporte-Música-Arte", "m": "-", "f": "-", "ac": "-"}, {"subject": "Filosofia", "m": "-", "f": "-", "ac": "-"}, {"subject": "Física", "m": "-", "f": "-", "ac": "-"}, {"subject": "Geografia", "m": "-", "f": "-", "ac": "-"}, {"subject": "História", "m": "-", "f": "-", "ac": "-"}, {"subject": "Língua Inglesa", "m": "-", "f": "-", "ac": "-"}, {"subject": "Língua Portuguesa", "m": "-", "f": "-", "ac": "-"}, {"subject": "Matemática", "m": "-", "f": "-", "ac": "-"}, {"subject": "Orientação de Estudo - Língua Portuguesa", "m": "-", "f": "-", "ac": "-"}, {"subject": "Orientação de Estudo - Matemática", "m": "-", "f": "-", "ac": "-"}, {"subject": "Práticas Experimentais", "m": "-", "f": "-", "ac": "-"}, {"subject": "Projeto de Vida", "m": "-", "f": "-", "ac": "-"}, {"subject": "Química", "m": "-", "f": "-", "ac": "-"}, {"subject": "Redação e Leitura", "m": "-", "f": "-", "ac": "-"}, {"subject": "Robótica", "m": "-", "f": "-", "ac": "-"}]}];
+
+    // ==================== AS 13 SALAS REAIS DA ESCOLA ====================
+    const TURMAS = [
+      { id: '6º A', nome: '6º Ano A', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
+      { id: '6º B', nome: '6º Ano B', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
+      { id: '6º C', nome: '6º Ano C', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
+      { id: '7º A', nome: '7º Ano A', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
+      { id: '7º B', nome: '7º Ano B', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
+      { id: '8º A', nome: '8º Ano A', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
+      { id: '8º B', nome: '8º Ano B', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
+      { id: '8º C', nome: '8º Ano C', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
+      { id: '9º A', nome: '9º Ano A', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
+      { id: '9º B', nome: '9º Ano B', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
+      { id: '1º A', nome: '1ª Série A', turno: 'Integral 9h', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
+      { id: '1º B', nome: '1ª Série B', turno: 'Integral 9h', bimestre: '1º Bimestre', loaded: true, students: REAL_1B_STUDENTS, destaques: '', indisciplina: '', perfil: '' },
+      { id: '2º A', nome: '2ª Série A', turno: 'Integral 9h', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' }
+    ];
+
+    const TODAS_AS_SALAS_IDS = TURMAS.map(t => t.id);
+
+    // ==================== CONTROLE DE ACESSO ====================
+    const VALID_PASS = 'jtm2027';
+
+    const ACESSOS_SALAS = {
+      "coordenação": TODAS_AS_SALAS_IDS,
+      "Adriana": ["6º B", "7º A", "8º A", "8º B", "8º C", "9º A", "9º B", "1º A", "1º B", "2º A"],
+      "Alexandre": ["6º A", "6º B", "6º C", "7º A", "7º B", "8º A", "8º B", "8º C", "1º A", "1º B", "2º A"],
+      "André": ["6º A", "6º B", "6º C", "7º A", "7º B", "8º A", "8º B", "8º C", "1º B", "2º A"],
+      "Andrea": ["6º A", "6º B", "6º C", "7º A", "7º B", "9º A", "9º B"],
+      "Bruna": ["6º B", "6º C", "7º A", "8º A", "8º B", "8º C", "1º A", "1º B", "2º A"],
+      "Gabriel": ["7º A", "7º B", "8º A", "8º B", "8º C", "9º A", "9º B"],
+      "Janaina": ["6º A", "6º B", "6º C", "7º A", "7º B", "8º A", "8º B", "8º C", "9º A", "9º B"],
+      "Julia": ["7º A", "7º B", "8º A", "8º B", "8º C", "9º A", "9º B", "1º A", "1º B", "2º A"],
+      "Leandra": ["7º A", "7º B", "8º A", "8º B", "8º C", "1º A", "1º B", "2º A"],
+      "Letícia": ["6º A", "6º B", "6º C"],
+      "Lucas": ["8º A", "8º B", "8º C", "9º A", "9º B", "1º A", "1º B", "2º A"],
+      "Luís H.": ["6º A", "6º B", "6º C", "7º A", "7º B", "2º A"],
+      "Mariana": ["6º A", "6º B", "6º C", "7º A", "7º B", "8º A", "8º B", "8º C", "9º A", "9º B", "1º A", "1º B", "2º A"],
+      "Rafaela": ["7º A", "7º B", "8º A", "8º B", "9º B", "1º A", "1º B", "2º A"],
+      "Raphael": ["8º A", "8º B", "8º C", "9º A", "9º B", "1º A", "1º B", "2º A"],
+      "Romero": ["6º A", "6º B", "6º C", "8º A", "8º B", "8º C", "9º A", "9º B"],
+      "Rosana": ["7º B", "9º A", "9º B", "1º A", "1º B", "2º A"],
+      "Sandra": ["6º A", "6º B", "6º C", "7º A", "7º B", "1º A", "1º B"],
+      "Reginaldo": ["8º A", "8º B", "8º C", "9º A", "9º B", "1º A", "1º B", "2º A"],
+      "Valdecir": ["6º A", "6º B", "6º C", "7º A", "7º B", "1º A", "1º B", "2º A"],
+      "Victória": ["6º A", "6º B", "6º C", "7º A", "7º B", "8º A", "9º A", "9º B", "1º A", "1º B", "2º A"]
+    };
+
+    let currentLoggedUser = null;
+    let allowedSalaIds = [];
+    let currentTurma = null;
+    let currentStudentIndex = 0;
+    let isEditingGrades = false;
+    let isRegistroStep = false;
+    let isMapaoGeralStep = false;
+
+    function isCoordenacao() {
+      return currentLoggedUser === 'coordenação';
+    }
+
+    // Persistência local de backup caso Supabase não esteja configurado
+    function salvarBackupLocal() {
+      try {
+        const snapshot = TURMAS.map(t => ({
+          id: t.id,
+          loaded: t.loaded,
+          students: t.students,
+          destaques: t.destaques,
+          indisciplina: t.indisciplina,
+          perfil: t.perfil
+        }));
+        localStorage.setItem('jtm_conselho_backup_v4', JSON.stringify(snapshot));
+      } catch (e) {}
+    }
+
+    function carregarBackupLocal() {
+      try {
+        const raw = localStorage.getItem('jtm_conselho_backup_v4');
+        if (!raw) return;
+        const snapshot = JSON.parse(raw);
+        snapshot.forEach(item => {
+          const t = TURMAS.find(x => x.id === item.id);
+          if (t) {
+            if (item.loaded && Array.isArray(item.students) && item.students.length > 0) {
+              t.students = item.students;
+              t.loaded = true;
+            }
+            if (typeof item.destaques === 'string') t.destaques = item.destaques;
+            if (typeof item.indisciplina === 'string') t.indisciplina = item.indisciplina;
+            if (typeof item.perfil === 'string') t.perfil = item.perfil;
+          }
+        });
+      } catch (e) {}
+    }
+
+    // Elements
+    const loginScreen = document.getElementById('loginScreen');
+    const classesScreen = document.getElementById('classesScreen');
+    const studentScreen = document.getElementById('studentScreen');
+    const loginForm = document.getElementById('loginForm');
+    const loginCard = document.getElementById('loginCard');
+    const loginError = document.getElementById('loginError');
+    const classesGrid = document.getElementById('classesGrid');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const backToClassesBtn = document.getElementById('backToClassesBtn');
+    const xlsxFileInput = document.getElementById('xlsxFileInput');
+
+    // Sincronizar dados salvos no Supabase ao iniciar
+    async function sincronizarDoSupabase() {
+      carregarBackupLocal();
+      const badge = document.getElementById('supabaseStatusBadge');
+      if (!supabaseClient) {
+        badge.textContent = 'Modo Local (Salvo neste navegador)';
+        return;
+      }
+
+      badge.textContent = 'Sincronizando Supabase...';
+      const { data, error } = await supabaseClient.from('mapoes_turmas').select('*');
+
+      if (error) {
+        badge.textContent = 'Supabase: Aguardando tabela mapoes_turmas';
+        badge.className = 'px-2.5 py-0.5 text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 rounded-md';
+        return;
+      }
+
+      if (data && data.length > 0) {
+        data.forEach(row => {
+          const turma = TURMAS.find(t => t.id === row.turma_id);
+          if (turma) {
+            if (Array.isArray(row.students) && row.students.length > 0) {
+              turma.students = row.students;
+              turma.loaded = true;
+            }
+            if (typeof row.destaques === 'string') turma.destaques = row.destaques;
+            if (typeof row.indisciplina === 'string') turma.indisciplina = row.indisciplina;
+            if (typeof row.perfil === 'string') turma.perfil = row.perfil;
+          }
+        });
+      }
+
+      badge.textContent = '● Conectado ao Supabase';
+      badge.className = 'px-2.5 py-0.5 text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 rounded-md';
+      if (currentLoggedUser) renderClassesGrid();
+    }
+
+    // Salvar uma turma específica no Supabase (notas + registro da sala)
+    async function salvarTurmaNaNuvem(turma) {
+      salvarBackupLocal();
+      if (!supabaseClient) return { ok: true, localOnly: true };
+
+      const payload = {
+        turma_id: turma.id,
+        turma_nome: turma.nome,
+        bimestre: turma.bimestre,
+        students: turma.students,
+        destaques: turma.destaques || '',
+        indisciplina: turma.indisciplina || '',
+        perfil: turma.perfil || '',
+        updated_at: new Date().toISOString()
+      };
+
+      const { error } = await supabaseClient.from('mapoes_turmas').upsert([payload]);
+      if (error) {
+        return { ok: false, message: error.message };
+      }
+      return { ok: true, localOnly: false };
+    }
+
+    // Mostrar/ocultar senha na tela de login
+    const togglePassBtn = document.getElementById('togglePassVisibility');
+    const loginPassInput = document.getElementById('loginPass');
+    if (togglePassBtn && loginPassInput) {
+      togglePassBtn.addEventListener('click', () => {
+        const isPwd = loginPassInput.type === 'password';
+        loginPassInput.type = isPwd ? 'text' : 'password';
+        togglePassBtn.classList.toggle('text-blue-600', isPwd);
+      });
+    }
+
+    // Login Handler
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+
+      if (ACESSOS_SALAS[user] && pass === VALID_PASS) {
+        currentLoggedUser = user;
+        allowedSalaIds = ACESSOS_SALAS[user];
+
+        loginError.classList.add('hidden');
+        loginScreen.classList.add('hidden');
+        classesScreen.classList.remove('hidden');
+
+        const isCoord = isCoordenacao();
+        const roleBadge = document.getElementById('userRoleBadge');
+        const subtitle = document.getElementById('classesSubtitle');
+
+        const exportHtmlBtn = document.getElementById('exportHtmlBtn');
+        const exportPdfBtn = document.getElementById('exportPdfBtn');
+        const importXlsxLabel = document.getElementById('importXlsxLabel');
+        const supabaseStatusBadge = document.getElementById('supabaseStatusBadge');
+
+        if (isCoord) {
+          roleBadge.textContent = 'Coordenação • Acesso Total + Edição (13 Salas)';
+          roleBadge.className = 'px-2.5 py-0.5 text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded-md';
+          subtitle.textContent = 'Visualização, importação e edição completa das 13 turmas da E.E. José Theodoro de Moraes';
+          exportHtmlBtn.classList.remove('hidden');
+          exportPdfBtn.classList.remove('hidden');
+          importXlsxLabel.classList.remove('hidden');
+          supabaseStatusBadge.classList.remove('hidden');
+        } else {
+          roleBadge.textContent = `Prof. ${user} • ${allowedSalaIds.length} Turma(s)`;
+          roleBadge.className = 'px-2.5 py-0.5 text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md';
+          subtitle.textContent = 'Consulta somente leitura das suas turmas habilitadas';
+          exportHtmlBtn.classList.add('hidden');
+          exportPdfBtn.classList.add('hidden');
+          importXlsxLabel.classList.add('hidden');
+          supabaseStatusBadge.classList.add('hidden');
+        }
+
+        await sincronizarDoSupabase();
+        renderClassesGrid();
+      } else {
+        loginError.classList.remove('hidden');
+        loginCard.classList.remove('animate-shake');
+        void loginCard.offsetWidth;
+        loginCard.classList.add('animate-shake');
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      currentLoggedUser = null;
+      allowedSalaIds = [];
+      isEditingGrades = false;
+      document.getElementById('loginPass').value = '';
+      classesScreen.classList.add('hidden');
+      studentScreen.classList.add('hidden');
+      loginScreen.classList.remove('hidden');
+    });
+
+    backToClassesBtn.addEventListener('click', () => {
+      isEditingGrades = false;
+      studentScreen.classList.add('hidden');
+      classesScreen.classList.remove('hidden');
+      renderClassesGrid();
+    });
+
+    // Renderizar salas permitidas
+    function renderClassesGrid() {
+      classesGrid.innerHTML = '';
+      const turmasVisiveis = TURMAS.filter(t => allowedSalaIds.includes(t.id));
+
+      turmasVisiveis.forEach((turma) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'text-left bg-white border border-slate-200 hover:border-blue-400 hover:shadow-md rounded-xl p-5 transition flex flex-col justify-between group';
+
+        const statusBadge = turma.loaded
+          ? `<span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">● ${turma.students.length} Ativos</span>`
+          : `<span class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">Aguardando Mapão</span>`;
+
+        const hasNotes = (turma.destaques || turma.indisciplina || turma.perfil);
+        const councilTag = hasNotes
+          ? `<span class="inline-block mt-2 text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">📋 Registro preenchido</span>`
+          : '';
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 h-10 rounded-lg ${turma.loaded ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'} font-bold text-base flex items-center justify-center group-hover:scale-105 transition">
+                ${turma.id}
+              </span>
+              ${statusBadge}
+            </div>
+            <h2 class="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition">${turma.nome}</h2>
+            <p class="text-xs text-slate-500 mt-0.5">${turma.turno} • ${turma.bimestre}</p>
+            ${councilTag}
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold ${turma.loaded ? 'text-blue-600' : 'text-slate-400'}">
+            <span>${turma.loaded ? 'Abrir consulta de notas' : (isCoordenacao() ? 'Aguardando importação (.xlsx)' : 'Mapão ainda não disponibilizado')}</span>
+            <span>${turma.loaded ? '→' : ''}</span>
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          if (turma.loaded && turma.students.length > 0) {
+            openTurma(turma);
+          } else if (isCoordenacao()) {
+            alert(`A turma "${turma.nome}" (${turma.id}) ainda não possui mapão salvo.\n\nClique em "Carregar / Atualizar Mapões (.xlsx)" no topo direito para importar a planilha da SED desta sala.`);
+          } else {
+            alert(`Os dados da turma "${turma.nome}" (${turma.id}) ainda não foram disponibilizados pela Coordenação.`);
+          }
+        });
+
+        classesGrid.appendChild(card);
+      });
+    }
+
+    // Identificar turma pelo cabeçalho da SED
+    function identificarTurmaSED(textoCabecalho) {
+      const up = textoCabecalho.toUpperCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+      for (const t of TURMAS) {
+        const num = t.id.charAt(0);
+        const letra = t.id.slice(-1);
+        const regex = new RegExp(`\\b${num}[ºª°]?\\s*(ANO|SERIE)?\\s*${letra}\\b`);
+        if (regex.test(up)) {
+          return t;
+        }
+      }
+      return null;
+    }
+
+    // Importador em Lote (Múltiplos .xlsx de uma vez)
+    function lerArquivoExcel(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          try {
+            const data = new Uint8Array(evt.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: null });
+
+            const turmaNomeRaw = rows[5] && rows[5][1] ? String(rows[5][1]).trim() : file.name;
+
+            const subjects = [];
+            for (let col = 2; col < 82; col += 4) {
+              if (rows[10] && rows[10][col]) {
+                const rawName = String(rows[10][col]).split('\n')[0].trim();
+                subjects.push({ name: rawName, col });
+              }
+            }
+
+            const parsedStudents = [];
+            for (let r = 12; r < rows.length; r++) {
+              const name = rows[r][0];
+              const status = rows[r][1];
+              if (!name || String(name).trim() === '') break;
+              if (String(status).trim() !== 'Ativo') continue;
+
+              const grades = subjects.map(s => ({
+                subject: s.name,
+                m: rows[r][s.col + 1] !== null ? String(rows[r][s.col + 1]).trim() : '-',
+                f: rows[r][s.col + 2] !== null ? String(rows[r][s.col + 2]).trim() : '0',
+                ac: rows[r][s.col + 3] !== null ? String(rows[r][s.col + 3]).trim() : '0'
+              }));
+
+              const lastSubjectCol = subjects.length > 0 ? subjects[subjects.length - 1].col + 4 : 82;
+              const tfVal = rows[r][lastSubjectCol] !== undefined && rows[r][lastSubjectCol] !== null
+                ? String(rows[r][lastSubjectCol]).trim()
+                : String(grades.reduce((acc, g) => acc + (parseInt(g.f, 10) || 0), 0));
+              const freVal = rows[r][lastSubjectCol + 1] !== undefined && rows[r][lastSubjectCol + 1] !== null
+                ? String(rows[r][lastSubjectCol + 1]).trim()
+                : '-';
+
+              parsedStudents.push({
+                num: parseInt(rows[r][2], 10) || (parsedStudents.length + 1),
+                name: String(name).trim(),
+                tf: tfVal,
+                fre: freVal,
+                grades
+              });
+            }
+
+            if (parsedStudents.length === 0) {
+              reject(new Error(`Nenhum estudante ativo encontrado em "${file.name}".`));
+              return;
+            }
+
+            let targetTurma = identificarTurmaSED(turmaNomeRaw) || identificarTurmaSED(file.name);
+            if (!targetTurma) {
+              const escolha = prompt(
+                `Arquivo "${file.name}" (cabeçalho: "${turmaNomeRaw}"):\nNão identificamos automaticamente a turma.\nDigite o código exato da sala (6º A, 6º B, 6º C, 7º A, 7º B, 8º A, 8º B, 8º C, 9º A, 9º B, 1º A, 1º B ou 2º A):`
+              );
+              targetTurma = TURMAS.find(t => t.id === (escolha || '').trim());
+            }
+
+            if (!targetTurma) {
+              reject(new Error(`Turma não identificada para o arquivo "${file.name}".`));
+              return;
+            }
+
+            resolve({ targetTurma, parsedStudents, fileName: file.name });
+          } catch (err) {
+            reject(new Error(`Erro ao ler "${file.name}": ${err.message}`));
+          }
+        };
+        reader.onerror = () => reject(new Error(`Falha na leitura do arquivo "${file.name}".`));
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    xlsxFileInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      const importados = [];
+      const erros = [];
+      const upsertBatch = [];
+
+      for (const file of files) {
+        try {
+          const { targetTurma, parsedStudents } = await lerArquivoExcel(file);
+          targetTurma.students = parsedStudents;
+          targetTurma.loaded = true;
+          importados.push(`${targetTurma.id} (${parsedStudents.length} ativos)`);
+
+          upsertBatch.push({
+            turma_id: targetTurma.id,
+            turma_nome: targetTurma.nome,
+            bimestre: targetTurma.bimestre,
+            students: parsedStudents,
+            destaques: targetTurma.destaques || '',
+            indisciplina: targetTurma.indisciplina || '',
+            perfil: targetTurma.perfil || '',
+            updated_at: new Date().toISOString()
+          });
+        } catch (err) {
+          erros.push(err.message);
+        }
+      }
+
+      salvarBackupLocal();
+
+      let statusNuvem = 'Salvo localmente no navegador.';
+      if (supabaseClient && upsertBatch.length > 0) {
+        const { error } = await supabaseClient.from('mapoes_turmas').upsert(upsertBatch);
+        if (error) {
+          statusNuvem = `Aviso Supabase: ${error.message}`;
+        } else {
+          statusNuvem = 'Sincronizado com o Supabase com sucesso!';
+        }
+      }
+
+      renderClassesGrid();
+      xlsxFileInput.value = '';
+
+      let resumo = '';
+      if (importados.length > 0) {
+        resumo += `✅ ${importados.length} mapão(ões) salvo(s)/atualizado(s) com sucesso:\n• ${importados.join('\n• ')}\n\n☁️ ${statusNuvem}\n💡 Dica: Para deixar todos esses mapões fixos permanentemente no arquivo para os professores, clique em "📥 Baixar Portal com Dados Salvos".`;
+      }
+      if (erros.length > 0) {
+        resumo += `\n\n⚠️ Ocorrências:\n• ${erros.join('\n• ')}`;
+      }
+      alert(resumo.trim());
+    });
+
+    // ==================== PAINEL DO REGISTRO DA SALA ====================
+    const registroSalaPanel = document.getElementById('registroSalaPanel');
+    const toggleRegistroBtn = document.getElementById('toggleRegistroBtn');
+    const closeRegistroBtn = document.getElementById('closeRegistroBtn');
+    const saveRegistroBtn = document.getElementById('saveRegistroBtn');
+    const alunosDestaquesInput = document.getElementById('alunosDestaquesInput');
+    const alunosIndisciplinaInput = document.getElementById('alunosIndisciplinaInput');
+    const perfilSalaInput = document.getElementById('perfilSalaInput');
+    const selectDestaqueAluno = document.getElementById('selectDestaqueAluno');
+    const selectIndisciplinaAluno = document.getElementById('selectIndisciplinaAluno');
+
+    function carregarRegistroDaTurma(turma) {
+      document.getElementById('registroSalaTitle').textContent = `Registro da Turma — ${turma.nome} (${turma.id})`;
+      alunosDestaquesInput.value = turma.destaques || '';
+      alunosIndisciplinaInput.value = turma.indisciplina || '';
+      perfilSalaInput.value = turma.perfil || '';
+
+      const coord = isCoordenacao();
+      alunosDestaquesInput.readOnly = !coord;
+      alunosIndisciplinaInput.readOnly = !coord;
+      perfilSalaInput.readOnly = !coord;
+
+      if (coord) {
+        saveRegistroBtn.classList.remove('hidden');
+        document.getElementById('destaquesQuickAdd').classList.remove('hidden');
+        document.getElementById('indisciplinaQuickAdd').classList.remove('hidden');
+        document.getElementById('perfilQuickAdd').classList.remove('hidden');
+        document.getElementById('registroSalaHint').textContent = 'Modo Coordenação: Preencha ou selecione os alunos abaixo e clique em "Salvar Registro da Sala".';
+      } else {
+        saveRegistroBtn.classList.add('hidden');
+        document.getElementById('destaquesQuickAdd').classList.add('hidden');
+        document.getElementById('indisciplinaQuickAdd').classList.add('hidden');
+        document.getElementById('perfilQuickAdd').classList.add('hidden');
+        document.getElementById('registroSalaHint').textContent = 'Visualização dos registros consolidados pela Coordenação.';
+      }
+
+      // Popular selects rápidos com os alunos ativos da sala
+      selectDestaqueAluno.innerHTML = '<option value="">+ Adicionar aluno da lista...</option>';
+      selectIndisciplinaAluno.innerHTML = '<option value="">+ Adicionar aluno da lista...</option>';
+      turma.students.forEach(st => {
+        const label = `Nº ${String(st.num).padStart(2, '0')} - ${st.name}`;
+        const opt1 = document.createElement('option');
+        opt1.value = label;
+        opt1.textContent = label;
+        selectDestaqueAluno.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = label;
+        opt2.textContent = label;
+        selectIndisciplinaAluno.appendChild(opt2);
+      });
+    }
+
+    document.getElementById('addDestaqueBtn').addEventListener('click', () => {
+      const val = selectDestaqueAluno.value;
+      if (!val) return;
+      const atual = alunosDestaquesInput.value.trim();
+      alunosDestaquesInput.value = atual ? `${atual}\n• ${val}` : `• ${val}`;
+      selectDestaqueAluno.value = '';
+    });
+
+    document.getElementById('addIndisciplinaBtn').addEventListener('click', () => {
+      const val = selectIndisciplinaAluno.value;
+      if (!val) return;
+      const atual = alunosIndisciplinaInput.value.trim();
+      alunosIndisciplinaInput.value = atual ? `${atual}\n• ${val}` : `• ${val}`;
+      selectIndisciplinaAluno.value = '';
+    });
+
+
+    document.getElementById('addPerfilBtn').addEventListener('click', () => {
+      const sel = document.getElementById('selectPerfilPadrao');
+      const val = sel.value;
+      if (!val) return;
+      const atual = perfilSalaInput.value.trim();
+      perfilSalaInput.value = atual ? `${atual}\n• ${val}` : `• ${val}`;
+      sel.value = '';
+    });
+
+    toggleRegistroBtn.addEventListener('click', () => {
+      if (isRegistroStep) {
+        showStudentStep(currentStudentIndex);
+      } else {
+        showRegistroStep();
+      }
+    });
+
+    closeRegistroBtn.addEventListener('click', () => {
+      if (!currentTurma) return;
+      currentStudentIndex = currentTurma.students.length - 1;
+      showStudentStep(currentStudentIndex);
+    });
+
+    saveRegistroBtn.addEventListener('click', async () => {
+      if (!currentTurma || !isCoordenacao()) return;
+      currentTurma.destaques = alunosDestaquesInput.value.trim();
+      currentTurma.indisciplina = alunosIndisciplinaInput.value.trim();
+      currentTurma.perfil = perfilSalaInput.value.trim();
+
+      saveRegistroBtn.disabled = true;
+      saveRegistroBtn.textContent = 'Salvando...';
+
+      const res = await salvarTurmaNaNuvem(currentTurma);
+
+      saveRegistroBtn.disabled = false;
+      saveRegistroBtn.innerHTML = '<span>💾</span> Salvar Registro da Sala';
+
+      if (res.ok) {
+        alert(`✅ Registro da sala (${currentTurma.id}) salvo com sucesso!`);
+      } else {
+        alert(`⚠️ Salvo localmente, mas houve aviso no Supabase: ${res.message}\n\n(Dica: Verifique se as colunas destaques, indisciplina e perfil existem na tabela mapoes_turmas.)`);
+      }
+    });
+
+    // ==================== VISUALIZAÇÃO E EDIÇÃO DO ESTUDANTE ====================
+    const coordEditBar = document.getElementById('coordEditBar');
+    const toggleEditGradesBtn = document.getElementById('toggleEditGradesBtn');
+    const saveGradesBtn = document.getElementById('saveGradesBtn');
+    const cancelEditGradesBtn = document.getElementById('cancelEditGradesBtn');
+
+    function updateEditButtonsUI() {
+      if (!isCoordenacao()) {
+        coordEditBar.classList.add('hidden');
+        return;
+      }
+      coordEditBar.classList.remove('hidden');
+      if (isEditingGrades) {
+        toggleEditGradesBtn.classList.add('hidden');
+        saveGradesBtn.classList.remove('hidden');
+        cancelEditGradesBtn.classList.remove('hidden');
+      } else {
+        toggleEditGradesBtn.classList.remove('hidden');
+        saveGradesBtn.classList.add('hidden');
+        cancelEditGradesBtn.classList.add('hidden');
+      }
+    }
+
+    toggleEditGradesBtn.addEventListener('click', () => {
+      if (!isCoordenacao()) return;
+      isEditingGrades = true;
+      updateEditButtonsUI();
+      renderStudent(currentStudentIndex);
+    });
+
+    cancelEditGradesBtn.addEventListener('click', () => {
+      isEditingGrades = false;
+      updateEditButtonsUI();
+      renderStudent(currentStudentIndex);
+    });
+
+    saveGradesBtn.addEventListener('click', async () => {
+      if (!currentTurma || !isCoordenacao()) return;
+      const st = currentTurma.students[currentStudentIndex];
+      if (!st) return;
+
+      // Ler todos os inputs editados na tela
+      const inputs = document.querySelectorAll('[data-grade-idx]');
+      inputs.forEach(inp => {
+        const gIdx = parseInt(inp.getAttribute('data-grade-idx'), 10);
+        const field = inp.getAttribute('data-field'); // 'm', 'f' ou 'ac'
+        const val = inp.value.trim();
+        if (st.grades[gIdx]) {
+          st.grades[gIdx][field] = val === '' ? '-' : val;
+        }
+      });
+
+      // Recalcular o Total de Faltas (tf) somando as faltas de todas as disciplinas
+      let somaFaltas = 0;
+      st.grades.forEach(g => {
+        const fNum = parseInt(g.f, 10);
+        if (!isNaN(fNum) && fNum > 0) somaFaltas += fNum;
+      });
+      st.tf = somaFaltas;
+
+      saveGradesBtn.disabled = true;
+      saveGradesBtn.textContent = 'Salvando...';
+
+      const res = await salvarTurmaNaNuvem(currentTurma);
+
+      saveGradesBtn.disabled = false;
+      saveGradesBtn.innerHTML = '<span>💾</span> Salvar Alterações';
+      isEditingGrades = false;
+      updateEditButtonsUI();
+      renderStudent(currentStudentIndex);
+
+      if (res.ok) {
+        alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
+      } else {
+        alert(`⚠️ Alteração salva localmente no navegador, mas houve aviso no Supabase: ${res.message}`);
+      }
+    });
+
+    const mapaoGeralPanel = document.getElementById('mapaoGeralPanel');
+    const toggleMapaoGeralBtn = document.getElementById('toggleMapaoGeralBtn');
+    const closeMapaoGeralBtn = document.getElementById('closeMapaoGeralBtn');
+    const mapaoSearchInput = document.getElementById('mapaoSearchInput');
+
+    function abreviarDisciplina(nome) {
+      const mapa = {
+        'Arte': 'ART',
+        'Biologia': 'BIO',
+        'Ciências': 'CIE',
+        'Educação Financeira': 'ED.FIN',
+        'Educação Física': 'ED.FÍS',
+        'Eletivas': 'ELET',
+        'Esporte-Música-Arte': 'EMA',
+        'Filosofia': 'FIL',
+        'Física': 'FÍS',
+        'Geografia': 'GEO',
+        'História': 'HIS',
+        'Língua Inglesa': 'ING',
+        'Língua Portuguesa': 'PORT',
+        'Matemática': 'MAT',
+        'Orientação de Estudo - Língua Portuguesa': 'OE-LP',
+        'Orientação de Estudo - Matemática': 'OE-MAT',
+        'Práticas Experimentais': 'PR.EXP',
+        'Projeto de Vida': 'P.VIDA',
+        'Química': 'QUÍ',
+        'Redação e Leitura': 'RED',
+        'Robótica': 'ROB',
+        'Tecnologia e Inovação': 'TEC'
+      };
+      if (mapa[nome]) return mapa[nome];
+      return nome.length > 8 ? nome.slice(0, 7).toUpperCase() + '.' : nome.toUpperCase();
+    }
+
+    function renderMapaoGeral(filtroTexto = '') {
+      if (!currentTurma) return;
+      document.getElementById('mapaoGeralTitle').textContent = `Mapão Geral — ${currentTurma.nome} (${currentTurma.id})`;
+
+      const thead = document.getElementById('mapaoGeralThead');
+      const tbody = document.getElementById('mapaoGeralTbody');
+      thead.innerHTML = '';
+      tbody.innerHTML = '';
+
+      const students = currentTurma.students || [];
+      if (students.length === 0) return;
+
+      const subjects = students[0].grades.map(g => g.subject);
+
+      // Cabeçalho duplo (Disciplina em cima / N e F embaixo)
+      let row1 = `<tr>
+        <th rowspan="2" class="sticky left-0 z-30 bg-slate-200 px-2.5 py-2 border-b border-r border-slate-300 text-center w-10">Nº</th>
+        <th rowspan="2" class="sticky left-10 z-30 bg-slate-200 px-3 py-2 border-b border-r border-slate-300 min-w-[210px] max-w-[240px]">Estudante</th>`;
+      subjects.forEach(sub => {
+        row1 += `<th colspan="2" class="px-1.5 py-1.5 border-b border-r border-slate-300 text-center font-bold text-[11px] bg-slate-100 whitespace-nowrap" title="${sub}">${abreviarDisciplina(sub)}</th>`;
+      });
+      row1 += `<th rowspan="2" class="px-2 py-2 border-b border-r border-slate-300 text-center font-bold bg-slate-200">TF</th>
+        <th rowspan="2" class="px-2 py-2 border-b border-slate-300 text-center font-bold bg-slate-200">FRE</th>
+      </tr>`;
+
+      let row2 = `<tr>`;
+      subjects.forEach(() => {
+        row2 += `<th class="px-1 py-1 border-b border-r border-slate-200 text-center text-[10px] font-bold text-slate-600 bg-slate-50 w-8">N</th>
+                 <th class="px-1 py-1 border-b border-r border-slate-300 text-center text-[10px] font-semibold text-slate-400 bg-slate-50 w-8">F</th>`;
+      });
+      row2 += `</tr>`;
+      thead.innerHTML = row1 + row2;
+
+      const termo = filtroTexto.trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      let exibidos = 0;
+
+      students.forEach((st, idx) => {
+        const nomeNorm = st.name.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        if (termo && !nomeNorm.includes(termo) && String(st.num) !== termo) return;
+        exibidos++;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-blue-50/70 transition-colors cursor-pointer group';
+        tr.title = 'Clique para abrir a ficha detalhada deste estudante';
+        tr.addEventListener('click', () => {
+          currentStudentIndex = idx;
+          showStudentStep(idx);
+        });
+
+        let totalFaltas = st.tf;
+        if (totalFaltas === undefined || totalFaltas === null || String(totalFaltas) === 'undefined' || String(totalFaltas) === '-') {
+          totalFaltas = st.grades.reduce((acc, g) => acc + (parseInt(g.f, 10) || 0), 0);
+        }
+        const freqTxt = (st.fre && String(st.fre) !== 'undefined') ? st.fre : '-';
+
+        let cells = `
+          <td class="sticky left-0 z-10 bg-white group-hover:bg-blue-50 px-2 py-2 border-r border-slate-200 text-center font-bold text-slate-600">${String(st.num).padStart(2, '0')}</td>
+          <td class="sticky left-10 z-10 bg-white group-hover:bg-blue-50 px-3 py-2 border-r border-slate-300 font-semibold text-slate-800 group-hover:text-blue-700 truncate max-w-[240px]">${st.name}</td>
+        `;
+
+        st.grades.forEach(g => {
+          const notaNum = parseFloat(g.m);
+          const isBaixa = !isNaN(notaNum) && notaNum < 5;
+          const isEP = g.m === 'EP';
+          const notaClass = isBaixa
+            ? 'bg-rose-50 text-rose-700 font-extrabold'
+            : (isEP ? 'bg-amber-50 text-amber-800 font-bold' : 'text-slate-800 font-bold');
+
+          const faltaNum = parseInt(g.f, 10);
+          const faltaClass = (!isNaN(faltaNum) && faltaNum > 0) ? 'text-slate-700 font-medium' : 'text-slate-300';
+
+          cells += `
+            <td class="px-1 py-2 border-r border-slate-100 text-center ${notaClass}">${g.m}</td>
+            <td class="px-1 py-2 border-r border-slate-200 text-center ${faltaClass}">${g.f}</td>
+          `;
+        });
+
+        cells += `
+          <td class="px-2 py-2 border-r border-slate-200 text-center font-bold text-slate-700 bg-slate-50/70">${totalFaltas}</td>
+          <td class="px-2 py-2 text-center font-semibold text-slate-700 bg-slate-50/70">${freqTxt}</td>
+        `;
+
+        tr.innerHTML = cells;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('mapaoGeralCount').textContent = `${exibidos} de ${students.length} estudantes ativos`;
+    }
+
+    function showMapaoGeralStep() {
+      if (!currentTurma) return;
+      isMapaoGeralStep = true;
+      isRegistroStep = false;
+      isEditingGrades = false;
+      updateEditButtonsUI();
+
+      document.getElementById('mainStudentCard').classList.add('hidden');
+      registroSalaPanel.classList.add('hidden');
+      mapaoGeralPanel.classList.remove('hidden');
+
+      toggleMapaoGeralBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-lg shadow-sm transition';
+      document.getElementById('tabStudentName').textContent = `Mapão Geral — ${currentTurma.nome}`;
+      document.getElementById('tabMeta').textContent = `${currentTurma.students.length} Estudantes Ativos • Visão Consolidada da Turma`;
+      document.getElementById('studentSelect').value = 'mapao';
+
+      mapaoSearchInput.value = '';
+      renderMapaoGeral('');
+    }
+
+    toggleMapaoGeralBtn.addEventListener('click', () => {
+      if (isMapaoGeralStep) {
+        showStudentStep(currentStudentIndex);
+      } else {
+        showMapaoGeralStep();
+      }
+    });
+
+    closeMapaoGeralBtn.addEventListener('click', () => {
+      showStudentStep(currentStudentIndex);
+    });
+
+    mapaoSearchInput.addEventListener('input', (e) => {
+      renderMapaoGeral(e.target.value);
+    });
+
+    function showRegistroStep() {
+      if (!currentTurma) return;
+      isRegistroStep = true;
+      isMapaoGeralStep = false;
+      isEditingGrades = false;
+      updateEditButtonsUI();
+
+      document.getElementById('mainStudentCard').classList.add('hidden');
+      mapaoGeralPanel.classList.add('hidden');
+      registroSalaPanel.classList.remove('hidden');
+
+      toggleMapaoGeralBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg shadow-sm transition';
+      document.getElementById('tabStudentName').textContent = `Fechamento — ${currentTurma.nome}`;
+      document.getElementById('tabMeta').textContent = `Etapa Final • Destaques, Indisciplina e Perfil da Sala`;
+      document.getElementById('studentSelect').value = 'registro';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showStudentStep(index) {
+      isRegistroStep = false;
+      isMapaoGeralStep = false;
+      registroSalaPanel.classList.add('hidden');
+      mapaoGeralPanel.classList.add('hidden');
+      document.getElementById('mainStudentCard').classList.remove('hidden');
+      toggleMapaoGeralBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg shadow-sm transition';
+      renderStudent(index);
+    }
+
+    function openTurma(turma) {
+      currentTurma = turma;
+      currentStudentIndex = 0;
+      isEditingGrades = false;
+      isRegistroStep = false;
+
+      const studentSelect = document.getElementById('studentSelect');
+      studentSelect.innerHTML = '';
+      turma.students.forEach((st, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `Nº ${String(st.num).padStart(2, '0')} - ${st.name}`;
+        studentSelect.appendChild(opt);
+      });
+
+      // Opções extras de navegação da sala
+      const optMapao = document.createElement('option');
+      optMapao.value = 'mapao';
+      optMapao.textContent = '📊 Mapão Geral da Sala (Todos os Alunos)';
+      studentSelect.appendChild(optMapao);
+
+      const optRegistro = document.createElement('option');
+      optRegistro.value = 'registro';
+      optRegistro.textContent = '📋 Fechamento / Registro da Sala (Etapa Final)';
+      studentSelect.appendChild(optRegistro);
+
+      carregarRegistroDaTurma(turma);
+      updateEditButtonsUI();
+
+      classesScreen.classList.add('hidden');
+      studentScreen.classList.remove('hidden');
+      showStudentStep(0);
+    }
+
+    function getGradeBadgeStyle(val) {
+      if (val === '-' || val === '') return 'bg-slate-50 border border-slate-200 text-slate-400';
+      const num = parseFloat(val);
+      if (!isNaN(num)) {
+        if (num < 5) return 'bg-rose-50 border border-rose-200 text-rose-700';
+        return 'bg-white border border-slate-300 text-slate-800';
+      }
+      if (val === 'EP') return 'bg-amber-50 border border-amber-200 text-amber-800';
+      return 'bg-slate-50 border border-slate-300 text-slate-800';
+    }
+
+    function getFaltaBadgeStyle(val) {
+      const num = parseInt(val, 10);
+      return (!isNaN(num) && num > 0)
+        ? 'bg-white border border-slate-300 text-slate-800'
+        : 'bg-slate-50/70 border border-slate-200 text-slate-500';
+    }
+
+    function getAcBadgeStyle(val) {
+      const num = parseInt(val, 10);
+      return (!isNaN(num) && num > 0)
+        ? 'bg-sky-50 border border-sky-200 text-sky-700'
+        : 'bg-slate-50/70 border border-slate-200 text-slate-400';
+    }
+
+    function createSubjectRow(item, globalIndex) {
+      const row = document.createElement('div');
+      const zebraBg = globalIndex % 2 === 1 ? 'bg-slate-50/70' : 'bg-white';
+      row.className = `flex-1 min-h-[38px] flex items-center justify-between gap-3 ${zebraBg} hover:bg-blue-50/60 transition-colors px-2.5 rounded-md`;
+
+      let cellsHtml = '';
+      if (isEditingGrades && isCoordenacao()) {
+        cellsHtml = `
+          <input type="text" class="box-input" data-grade-idx="${globalIndex}" data-field="m" value="${item.m}" title="Editar Nota/Menção" />
+          <input type="text" class="box-input" data-grade-idx="${globalIndex}" data-field="f" value="${item.f}" title="Editar Faltas" />
+          <input type="text" class="box-input" data-grade-idx="${globalIndex}" data-field="ac" value="${item.ac}" title="Editar AC" />
+        `;
+      } else {
+        cellsHtml = `
+          <div class="box-pill ${getGradeBadgeStyle(item.m)}" title="Nota/Menção">${item.m}</div>
+          <div class="box-pill ${getFaltaBadgeStyle(item.f)}" title="Faltas">${item.f}</div>
+          <div class="box-pill ${getAcBadgeStyle(item.ac)}" title="Ausência Compensada">${item.ac}</div>
+        `;
+      }
+
+      row.innerHTML = `
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-600/75 shrink-0"></span>
+          <span class="text-base xl:text-[17px] font-bold text-slate-800 truncate tracking-tight" title="${item.subject}">${item.subject}</span>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          ${cellsHtml}
+        </div>
+      `;
+      return row;
+    }
+
+    function renderStudent(index) {
+      if (!currentTurma) return;
+      const students = currentTurma.students;
+      const st = students[index];
+      if (!st) return;
+
+      const numFormatted = String(st.num).padStart(2, '0');
+      document.getElementById('tabStudentName').textContent = `Nº ${numFormatted} — ${st.name}`;
+      document.getElementById('tabMeta').textContent = `Chamada Nº ${numFormatted} • ${currentTurma.nome} (${currentTurma.id})`;
+      document.getElementById('chamadaBadge').textContent = `Chamada Nº ${numFormatted}`;
+      document.getElementById('classBadge').textContent = `${currentTurma.nome} (${currentTurma.turno})`;
+      document.getElementById('mainStudentName').textContent = st.name;
+      document.getElementById('studentCounter').textContent = `Estudante Ativo ${index + 1} de ${students.length}`;
+      let totalFaltasExibir = st.tf;
+      if (totalFaltasExibir === undefined || totalFaltasExibir === null || String(totalFaltasExibir) === 'undefined' || String(totalFaltasExibir) === '-') {
+        totalFaltasExibir = st.grades.reduce((acc, g) => acc + (parseInt(g.f, 10) || 0), 0);
+      }
+      const freqExibir = (st.fre && String(st.fre) !== 'undefined' && String(st.fre) !== '-') ? ` • Frequência Geral: ${st.fre}` : '';
+      document.getElementById('studentTotals').textContent = `Total de Faltas: ${totalFaltasExibir}${freqExibir}`;
+
+      document.getElementById('studentSelect').value = index;
+      document.getElementById('prevBtn').disabled = index === 0;
+
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.disabled = false;
+      if (index === students.length - 1) {
+        nextBtn.innerHTML = 'Fechamento da Sala <span>▶</span>';
+        nextBtn.className = 'w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition';
+      } else {
+        nextBtn.innerHTML = 'Próximo Estudante <span>▶</span>';
+        nextBtn.className = 'w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 active:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition';
+      }
+
+      const leftList = document.getElementById('leftColumnList');
+      const rightList = document.getElementById('rightColumnList');
+      leftList.innerHTML = '';
+      rightList.innerHTML = '';
+
+      const half = Math.ceil(st.grades.length / 2);
+      st.grades.slice(0, half).forEach((item, idx) => leftList.appendChild(createSubjectRow(item, idx)));
+      st.grades.slice(half).forEach((item, idx) => rightList.appendChild(createSubjectRow(item, half + idx)));
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (currentStudentIndex > 0) {
+        isEditingGrades = false;
+        updateEditButtonsUI();
+        currentStudentIndex--;
+        showStudentStep(currentStudentIndex);
+      }
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (!currentTurma) return;
+      isEditingGrades = false;
+      updateEditButtonsUI();
+      if (currentStudentIndex < currentTurma.students.length - 1) {
+        currentStudentIndex++;
+        showStudentStep(currentStudentIndex);
+      } else {
+        // Terminou o último aluno -> direciona automaticamente para o Fechamento da Sala
+        showRegistroStep();
+      }
+    });
+
+    document.getElementById('studentSelect').addEventListener('change', (e) => {
+      isEditingGrades = false;
+      updateEditButtonsUI();
+      if (e.target.value === 'mapao') {
+        showMapaoGeralStep();
+      } else if (e.target.value === 'registro') {
+        showRegistroStep();
+      } else {
+        currentStudentIndex = parseInt(e.target.value, 10);
+        showStudentStep(currentStudentIndex);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (studentScreen.classList.contains('hidden')) return;
+      if (isEditingGrades) return; // Não trocar de aluno ao digitar notas
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'INPUT') return;
+
+      if (e.key === 'ArrowLeft') {
+        if (isRegistroStep && currentTurma) {
+          currentStudentIndex = currentTurma.students.length - 1;
+          showStudentStep(currentStudentIndex);
+        } else if (currentStudentIndex > 0) {
+          currentStudentIndex--;
+          showStudentStep(currentStudentIndex);
+        }
+      } else if (e.key === 'ArrowRight' && !isRegistroStep && currentTurma) {
+        if (currentStudentIndex < currentTurma.students.length - 1) {
+          currentStudentIndex++;
+          showStudentStep(currentStudentIndex);
+        } else {
+          showRegistroStep();
+        }
+      }
+    });
+
+
+    // Exportar Relatório Consolidado em PDF (Destaques, Indisciplina e Perfil de Todas as Salas)
+    document.getElementById('exportPdfBtn').addEventListener('click', () => {
+      const turmasParaExportar = TURMAS.filter(t => allowedSalaIds.includes(t.id));
+      const dataAtual = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+      const escapeHtml = (str) => String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br>');
+
+      let cardsHtml = '';
+      let totalPreenchidas = 0;
+
+      turmasParaExportar.forEach(t => {
+        const temRegistro = (t.destaques && t.destaques.trim()) || (t.indisciplina && t.indisciplina.trim()) || (t.perfil && t.perfil.trim());
+        if (temRegistro) totalPreenchidas++;
+
+        const destaquesTxt = (t.destaques && t.destaques.trim()) ? escapeHtml(t.destaques.trim()) : '<span style="color:#94a3b8;font-style:italic;">Nenhum registro informado.</span>';
+        const indisciplinaTxt = (t.indisciplina && t.indisciplina.trim()) ? escapeHtml(t.indisciplina.trim()) : '<span style="color:#94a3b8;font-style:italic;">Nenhum registro informado.</span>';
+        const perfilTxt = (t.perfil && t.perfil.trim()) ? escapeHtml(t.perfil.trim()) : '<span style="color:#94a3b8;font-style:italic;">Nenhum registro informado.</span>';
+        const qtdAtivos = t.loaded ? `${t.students.length} estudantes ativos` : 'Mapão não anexado';
+
+        cardsHtml += `
+          <div class="sala-card">
+            <div class="sala-header">
+              <div>
+                <span class="sala-badge">${escapeHtml(t.id)}</span>
+                <strong class="sala-title">${escapeHtml(t.nome)}</strong>
+                <span class="sala-meta"> • ${escapeHtml(t.turno)} • ${escapeHtml(t.bimestre)}</span>
+              </div>
+              <span class="sala-status">${qtdAtivos}</span>
+            </div>
+            <div class="sala-grid">
+              <div class="box box-verde">
+                <div class="box-title">⭐ Alunos Destaques</div>
+                <div class="box-content">${destaquesTxt}</div>
+              </div>
+              <div class="box box-vermelho">
+                <div class="box-title">⚠️ Alunos com Indisciplina</div>
+                <div class="box-content">${indisciplinaTxt}</div>
+              </div>
+              <div class="box box-azul">
+                <div class="box-title">🏫 Perfil da Sala</div>
+                <div class="box-content">${perfilTxt}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      const printWin = window.open('', '_blank', 'width=1024,height=800');
+      if (!printWin) {
+        alert('Por favor, permita pop-ups no navegador para abrir a visualização de exportação em PDF.');
+        return;
+      }
+
+      printWin.document.write(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ata e Registros do Conselho de Classe — E.E. José Theodoro de Moraes</title>
+  <style>
+    @page { size: A4 portrait; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      background: #f8fafc;
+    }
+    .toolbar {
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .toolbar button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .toolbar button:hover { background: #1d4ed8; }
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 28px 32px;
+      border-radius: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .doc-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .doc-header h1 { margin: 0; font-size: 20px; color: #0f172a; }
+    .doc-header p { margin: 4px 0 0; font-size: 13px; color: #475569; }
+    .doc-info { text-align: right; font-size: 12px; color: #475569; }
+    .sala-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .sala-header {
+      background: #f1f5f9;
+      padding: 10px 14px;
+      border-bottom: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sala-badge {
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      margin-right: 8px;
+    }
+    .sala-title { font-size: 15px; color: #0f172a; }
+    .sala-meta { font-size: 12px; color: #64748b; }
+    .sala-status { font-size: 11px; font-weight: 600; color: #475569; }
+    .sala-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      padding: 12px;
+    }
+    .box {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+    }
+    .box-verde { background: #f0fdf4; border-color: #bbf7d0; }
+    .box-vermelho { background: #fff1f2; border-color: #fecdd3; }
+    .box-azul { background: #f0f9ff; border-color: #bae6fd; }
+    .box-title { font-weight: 700; margin-bottom: 6px; font-size: 12.5px; color: #0f172a; }
+    .box-content { line-height: 1.45; color: #334155; }
+    .assinaturas {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .linha-ass {
+      border-top: 1px solid #475569;
+      padding-top: 6px;
+      text-align: center;
+      font-size: 12px;
+      color: #475569;
+    }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none !important; }
+      .container { margin: 0; padding: 0; box-shadow: none; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span>Pré-visualização do Relatório Consolidado (${totalPreenchidas} de ${turmasParaExportar.length} salas com registro)</span>
+    <button onclick="window.print()">🖨️ Salvar como PDF / Imprimir</button>
+  </div>
+  <div class="container">
+    <div class="doc-header">
+      <div>
+        <h1>E.E. José Theodoro de Moraes</h1>
+        <p>Relatório Consolidado do Conselho de Classe — 1º Bimestre</p>
+      </div>
+      <div class="doc-info">
+        <div><strong>Emitido em:</strong> ${dataAtual}</div>
+        <div><strong>Responsável:</strong> ${escapeHtml(currentLoggedUser)}</div>
+      </div>
+    </div>
+
+    ${cardsHtml}
+
+    <div class="assinaturas">
+      <div class="linha-ass">Coordenação Pedagógica</div>
+      <div class="linha-ass">Direção Escolar</div>
+    </div>
+  </div>
+  <script>
+    window.onload = function() {
+      setTimeout(function() { window.print(); }, 350);
+    };
+  <\/script>
+</body>
+</html>`);
+      printWin.document.close();
+    });
+
+    // Exportar HTML com todos os mapões e fechamentos embutidos dentro do próprio arquivo
+    document.getElementById('exportHtmlBtn').addEventListener('click', () => {
+      if (!isCoordenacao()) return;
+      const turmasJson = JSON.stringify(TURMAS);
+      let currentHtml = document.documentElement.outerHTML;
+      const startTag = "    // ==================== AS 13 SALAS REAIS DA ESCOLA ====================";
+      const endTag = "    const TODAS_AS_SALAS_IDS = TURMAS.map(t => t.id);";
+      const sIdx = currentHtml.indexOf(startTag);
+      const eIdx = currentHtml.indexOf(endTag);
+      if (sIdx !== -1 && eIdx !== -1) {
+        const replacement = startTag + "\n    const TURMAS = " + turmasJson + ";\n\n";
+        currentHtml = "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n" + currentHtml.slice(currentHtml.indexOf("<head>"), sIdx) + replacement + currentHtml.slice(eIdx);
+      }
+      const blob = new Blob([currentHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'portal_conselho_jtm_salvo.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      alert('✅ Arquivo "portal_conselho_jtm_salvo.html" baixado!\n\nTodos os mapões anexados e registros das salas já estão gravados dentro dele — basta usar ou publicar este arquivo para não precisar anexar novamente.');
+    });
+
+  </script>
+</body>
+</html>
