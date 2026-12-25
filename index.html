@@ -334,9 +334,9 @@
           </button>
 
           <div class="bg-white border-t border-x border-slate-200 rounded-t-xl px-3.5 py-1.5 shadow-sm flex items-center gap-2.5 min-w-0">
-            <label for="studentPhotoInput" title="Clique para adicionar ou trocar a foto do estudante" class="relative w-10 h-10 rounded-full bg-slate-100 border border-slate-300 flex items-center justify-center text-slate-500 shrink-0 cursor-pointer overflow-hidden hover:ring-2 hover:ring-blue-400 transition group">
+            <label for="studentPhotoInput" title="Clique para adicionar ou trocar a foto do estudante" class="relative w-20 h-20 rounded-xl shadow-md border-2 border-slate-300 bg-slate-100 border border-slate-300 flex items-center justify-center text-slate-500 shrink-0 cursor-pointer overflow-hidden hover:ring-2 hover:ring-blue-400 transition group">
               <img id="tabStudentPhoto" src="" alt="Foto" class="w-full h-full object-cover hidden" />
-              <svg id="tabStudentPhotoIcon" class="w-5 h-5 group-hover:scale-110 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg id="tabStudentPhotoIcon" class="w-8 h-8 group-hover:scale-110 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
@@ -2012,7 +2012,118 @@
         });
     }
     iniciarTempoRealSupabase();
+  
+    // ==================== FOTOS DOS ESTUDANTES (SUPABASE STORAGE) ====================
+    function obterClienteSupabaseFoto() {
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
+      if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
+      if (typeof sb !== 'undefined' && sb) return sb;
+      if (typeof _supabase !== 'undefined' && _supabase) return _supabase;
+      return null;
+    }
+
+    function atualizarFotoEstudanteUI(fotoUrl) {
+      const img = document.getElementById('tabStudentPhoto');
+      const icon = document.getElementById('tabStudentPhotoIcon');
+      if (!img || !icon) return;
+      if (fotoUrl) {
+        img.src = fotoUrl + (fotoUrl.includes('?') ? '&' : '?') + 't=' + Date.now();
+        img.classList.remove('hidden');
+        icon.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        icon.classList.remove('hidden');
+      }
+    }
+
+    function obterChaveFotoEstudante() {
+      const nomeRaw = (document.getElementById('tabStudentName')?.textContent || 'aluno').trim();
+      const turmaRaw = (typeof currentTurma !== 'undefined' && currentTurma) ? String(currentTurma) : 'geral';
+      return (turmaRaw + '_' + nomeRaw)
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9_-]/g, '_')
+        .toLowerCase();
+    }
+
+    async function uploadFotoEstudante(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const client = obterClienteSupabaseFoto();
+      if (!client) {
+        alert('Não foi possível conectar ao Supabase para salvar a foto.');
+        return;
+      }
+
+      const chaveLimpa = obterChaveFotoEstudante();
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const filePath = chaveLimpa + '.' + ext;
+
+      try {
+        const icon = document.getElementById('tabStudentPhotoIcon');
+        if (icon) icon.style.opacity = '0.4';
+
+        const { error: uploadError } = await client.storage
+          .from('fotos-estudantes')
+          .upload(filePath, file, { upsert: true, contentType: file.type });
+
+        if (uploadError) throw uploadError;
+
+        const { data } = client.storage
+          .from('fotos-estudantes')
+          .getPublicUrl(filePath);
+
+        if (data?.publicUrl) {
+          atualizarFotoEstudanteUI(data.publicUrl);
+          localStorage.setItem('foto_estudante_' + chaveLimpa, data.publicUrl);
+        }
+      } catch (err) {
+        console.error('Erro ao enviar foto:', err);
+        alert('Erro ao enviar foto para o Supabase: ' + (err.message || err));
+      } finally {
+        const icon = document.getElementById('tabStudentPhotoIcon');
+        if (icon) icon.style.opacity = '1';
+        event.target.value = '';
+      }
+    }
+
+    function carregarFotoDoEstudanteAtual() {
+      const client = obterClienteSupabaseFoto();
+      if (!client) return;
+      const nomeRaw = (document.getElementById('tabStudentName')?.textContent || '').trim();
+      if (!nomeRaw || nomeRaw === 'Nº 01 — Estudante') return;
+
+      const chaveLimpa = obterChaveFotoEstudante();
+      const cacheUrl = localStorage.getItem('foto_estudante_' + chaveLimpa);
+      if (cacheUrl) {
+        atualizarFotoEstudanteUI(cacheUrl);
+        return;
+      }
+
+      const imgTest = new Image();
+      const { data: dJpg } = client.storage.from('fotos-estudantes').getPublicUrl(chaveLimpa + '.jpg');
+      imgTest.onload = () => atualizarFotoEstudanteUI(dJpg.publicUrl);
+      imgTest.onerror = () => {
+        const imgPng = new Image();
+        const { data: dPng } = client.storage.from('fotos-estudantes').getPublicUrl(chaveLimpa + '.png');
+        imgPng.onload = () => atualizarFotoEstudanteUI(dPng.publicUrl);
+        imgPng.onerror = () => atualizarFotoEstudanteUI(null);
+        imgPng.src = dPng.publicUrl;
+      };
+      imgTest.src = dJpg.publicUrl;
+    }
+
+    (function observarTrocaEstudanteFoto() {
+      const target = document.getElementById('tabStudentName');
+      if (!target) return;
+      const observer = new MutationObserver(() => carregarFotoDoEstudanteAtual());
+      observer.observe(target, { childList: true, characterData: true, subtree: true });
+      carregarFotoDoEstudanteAtual();
+    })();
+    // ==================== FIM FOTOS ====================
   </script>
 </body>
 </html>
+
 
