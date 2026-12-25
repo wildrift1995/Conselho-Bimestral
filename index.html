@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -266,6 +266,11 @@
             <span>📊</span> Mapão Geral da Sala
           </button>
 
+          <!-- Botão Exclusivo da Coordenação: Anotações de Alterações -->
+          <button id="toggleAnotacoesCoordBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg shadow-sm transition" title="Registrar anotações rápidas de alterações de notas/faltas durante o conselho">
+            <span>📝</span> Anotações de Alterações
+          </button>
+
           <button id="toggleRegistroBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg shadow-sm transition">
             <span>📋</span> Fechamento da Sala
           </button>
@@ -499,6 +504,48 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: ANOTAÇÕES DE ALTERAÇÕES (EXCLUSIVO COORDENAÇÃO) ==================== -->
+  <div id="anotacoesCoordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white border border-amber-200 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="px-5 py-3.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Exclusivo Coordenação</span>
+          <h3 id="anotacoesModalTitle" class="text-base sm:text-lg font-bold text-slate-900">Anotações de Alterações</h3>
+        </div>
+        <button id="closeAnotacoesModalBtn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-amber-100 hover:text-slate-800 transition" aria-label="Fechar anotações">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 flex-1 flex flex-col gap-3 overflow-y-auto">
+        <p class="text-xs text-slate-600">
+          Use este espaço para registrar durante o Conselho quais notas, faltas ou AC precisam ser alteradas posteriormente na SED.
+        </p>
+
+        <!-- Atalho para inserir rapidamente o nome do aluno atual -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="inserirAlunoAtualAnotacaoBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-amber-800 bg-amber-100/70 hover:bg-amber-100 border border-amber-300 rounded-md transition">
+            + Inserir aluno atual
+          </button>
+          <span class="text-[11px] text-slate-400">As anotações ficam vinculadas a esta turma.</span>
+        </div>
+
+        <textarea id="anotacoesCoordTextarea" rows="8"
+          class="w-full flex-1 text-sm bg-slate-50/70 border border-slate-300 rounded-xl p-3.5 text-slate-800 font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+          placeholder="Ex.:&#10;• Nº 07 - CHRISTOFER: Alterar nota de Matemática de 5 para 6&#10;• Nº 12 - GABRIELLY: Abonar 2 faltas em Língua Portuguesa"></textarea>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button id="cancelarAnotacoesBtn" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition">
+          Fechar
+        </button>
+        <button id="salvarAnotacoesCoordBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition">
+          <span>💾</span> Salvar Anotações
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ==================== CONFIGURAÇÃO DO SUPABASE ====================
     const SUPABASE_URL = "https://kskbgbicwbklvrurkoar.supabase.co";
@@ -515,19 +562,19 @@
 
     // ==================== AS 13 SALAS REAIS DA ESCOLA ====================
     const TURMAS = [
-      { id: '6º A', nome: '6º Ano A', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
-      { id: '6º B', nome: '6º Ano B', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
-      { id: '6º C', nome: '6º Ano C', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
-      { id: '7º A', nome: '7º Ano A', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
-      { id: '7º B', nome: '7º Ano B', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
-      { id: '8º A', nome: '8º Ano A', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
-      { id: '8º B', nome: '8º Ano B', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
-      { id: '8º C', nome: '8º Ano C', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
-      { id: '9º A', nome: '9º Ano A', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
-      { id: '9º B', nome: '9º Ano B', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
-      { id: '1º A', nome: '1ª Série A', turno: 'Integral 9h', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' },
-      { id: '1º B', nome: '1ª Série B', turno: 'Integral 9h', bimestre: '1º Bimestre', loaded: true, students: REAL_1B_STUDENTS, destaques: '', indisciplina: '', perfil: '' },
-      { id: '2º A', nome: '2ª Série A', turno: 'Integral 9h', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '' }
+      { id: '6º A', nome: '6º Ano A', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '', anotacoes: '' },
+      { id: '6º B', nome: '6º Ano B', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '', anotacoes: '' },
+      { id: '6º C', nome: '6º Ano C', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '', anotacoes: '' },
+      { id: '7º A', nome: '7º Ano A', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '', anotacoes: '' },
+      { id: '7º B', nome: '7º Ano B', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '', anotacoes: '' },
+      { id: '8º A', nome: '8º Ano A', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '', anotacoes: '' },
+      { id: '8º B', nome: '8º Ano B', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '', anotacoes: '' },
+      { id: '8º C', nome: '8º Ano C', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '', anotacoes: '' },
+      { id: '9º A', nome: '9º Ano A', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '', anotacoes: '' },
+      { id: '9º B', nome: '9º Ano B', turno: 'Ensino Fundamental', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '', anotacoes: '' },
+      { id: '1º A', nome: '1ª Série A', turno: 'Integral 9h', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '', anotacoes: '' },
+      { id: '1º B', nome: '1ª Série B', turno: 'Integral 9h', bimestre: '1º Bimestre', loaded: true, students: REAL_1B_STUDENTS, destaques: '', indisciplina: '', perfil: '', anotacoes: '' },
+      { id: '2º A', nome: '2ª Série A', turno: 'Integral 9h', bimestre: '1º Bimestre', loaded: false, students: [], destaques: '', indisciplina: '', perfil: '', anotacoes: '' }
     ];
 
     const TODAS_AS_SALAS_IDS = TURMAS.map(t => t.id);
@@ -581,7 +628,8 @@
           students: t.students,
           destaques: t.destaques,
           indisciplina: t.indisciplina,
-          perfil: t.perfil
+          perfil: t.perfil,
+          anotacoes: t.anotacoes
         }));
         localStorage.setItem('jtm_conselho_backup_v4', JSON.stringify(snapshot));
       } catch (e) {}
@@ -602,6 +650,7 @@
             if (typeof item.destaques === 'string') t.destaques = item.destaques;
             if (typeof item.indisciplina === 'string') t.indisciplina = item.indisciplina;
             if (typeof item.perfil === 'string') t.perfil = item.perfil;
+            if (typeof item.anotacoes === 'string') t.anotacoes = item.anotacoes;
           }
         });
       } catch (e) {}
@@ -648,6 +697,7 @@
             if (typeof row.destaques === 'string') turma.destaques = row.destaques;
             if (typeof row.indisciplina === 'string') turma.indisciplina = row.indisciplina;
             if (typeof row.perfil === 'string') turma.perfil = row.perfil;
+            if (typeof row.anotacoes === 'string') turma.anotacoes = row.anotacoes;
           }
         });
       }
@@ -670,6 +720,7 @@
         destaques: turma.destaques || '',
         indisciplina: turma.indisciplina || '',
         perfil: turma.perfil || '',
+        anotacoes: turma.anotacoes || '',
         updated_at: new Date().toISOString()
       };
 
@@ -1098,6 +1149,75 @@
       }
     }
 
+    // ==================== ANOTAÇÕES DE ALTERAÇÕES (EXCLUSIVO COORDENAÇÃO) ====================
+    const toggleAnotacoesCoordBtn = document.getElementById('toggleAnotacoesCoordBtn');
+    const anotacoesCoordModal = document.getElementById('anotacoesCoordModal');
+    const closeAnotacoesModalBtn = document.getElementById('closeAnotacoesModalBtn');
+    const cancelarAnotacoesBtn = document.getElementById('cancelarAnotacoesBtn');
+    const salvarAnotacoesCoordBtn = document.getElementById('salvarAnotacoesCoordBtn');
+    const anotacoesCoordTextarea = document.getElementById('anotacoesCoordTextarea');
+    const inserirAlunoAtualAnotacaoBtn = document.getElementById('inserirAlunoAtualAnotacaoBtn');
+
+    function atualizarBotaoAnotacoes() {
+      if (isCoordenacao()) {
+        toggleAnotacoesCoordBtn.classList.remove('hidden');
+      } else {
+        toggleAnotacoesCoordBtn.classList.add('hidden');
+      }
+    }
+
+    function abrirModalAnotacoes() {
+      if (!isCoordenacao() || !currentTurma) return;
+      document.getElementById('anotacoesModalTitle').textContent = `Anotações de Alterações — ${currentTurma.nome} (${currentTurma.id})`;
+      anotacoesCoordTextarea.value = currentTurma.anotacoes || '';
+      anotacoesCoordModal.classList.remove('hidden');
+      setTimeout(() => anotacoesCoordTextarea.focus(), 50);
+    }
+
+    function fecharModalAnotacoes() {
+      anotacoesCoordModal.classList.add('hidden');
+    }
+
+    toggleAnotacoesCoordBtn.addEventListener('click', abrirModalAnotacoes);
+    closeAnotacoesModalBtn.addEventListener('click', fecharModalAnotacoes);
+    cancelarAnotacoesBtn.addEventListener('click', fecharModalAnotacoes);
+
+    // Fechar clicando fora da caixa
+    anotacoesCoordModal.addEventListener('click', (e) => {
+      if (e.target === anotacoesCoordModal) fecharModalAnotacoes();
+    });
+
+    // Atalho para já colar o número e nome do aluno que está na tela
+    inserirAlunoAtualAnotacaoBtn.addEventListener('click', () => {
+      if (!currentTurma || isRegistroStep || isMapaoGeralStep) return;
+      const st = currentTurma.students[currentStudentIndex];
+      if (!st) return;
+      const prefixo = `• Nº ${String(st.num).padStart(2, '0')} - ${st.name}: `;
+      const atual = anotacoesCoordTextarea.value.trim();
+      anotacoesCoordTextarea.value = atual ? `${atual}\n${prefixo}` : prefixo;
+      anotacoesCoordTextarea.focus();
+    });
+
+    salvarAnotacoesCoordBtn.addEventListener('click', async () => {
+      if (!isCoordenacao() || !currentTurma) return;
+      currentTurma.anotacoes = anotacoesCoordTextarea.value.trim();
+
+      salvarAnotacoesCoordBtn.disabled = true;
+      salvarAnotacoesCoordBtn.textContent = 'Salvando...';
+
+      const res = await salvarTurmaNaNuvem(currentTurma);
+
+      salvarAnotacoesCoordBtn.disabled = false;
+      salvarAnotacoesCoordBtn.innerHTML = '<span>💾</span> Salvar Anotações';
+
+      if (res.ok) {
+        alert(`✅ Anotações de alterações da turma ${currentTurma.id} salvas com sucesso!`);
+        fecharModalAnotacoes();
+      } else {
+        alert(`⚠️ Salvo localmente no navegador, mas houve aviso no Supabase: ${res.message}`);
+      }
+    });
+
     toggleEditGradesBtn.addEventListener('click', () => {
       if (!isCoordenacao()) return;
       isEditingGrades = true;
@@ -1368,6 +1488,7 @@
 
       carregarRegistroDaTurma(turma);
       updateEditButtonsUI();
+      atualizarBotaoAnotacoes();
 
       classesScreen.classList.add('hidden');
       studentScreen.classList.remove('hidden');
