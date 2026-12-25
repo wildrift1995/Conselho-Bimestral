@@ -2013,16 +2013,18 @@
     }
     iniciarTempoRealSupabase();
   
+    
+  
     // ==================== FOTOS DOS ESTUDANTES (SUPABASE STORAGE) ====================
-    function obterClienteSupabaseFoto() {
+    window.obterClienteSupabaseFoto = function() {
       if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
       if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
       if (typeof sb !== 'undefined' && sb) return sb;
       if (typeof _supabase !== 'undefined' && _supabase) return _supabase;
       return null;
-    }
+    };
 
-    function atualizarFotoEstudanteUI(fotoUrl) {
+    window.atualizarFotoEstudanteUI = function(fotoUrl) {
       const img = document.getElementById('tabStudentPhoto');
       const icon = document.getElementById('tabStudentPhotoIcon');
       if (!img || !icon) return;
@@ -2035,28 +2037,28 @@
         img.classList.add('hidden');
         icon.classList.remove('hidden');
       }
-    }
+    };
 
-    function obterChaveFotoEstudante() {
+    window.obterChaveFotoEstudante = function() {
       const nomeRaw = (document.getElementById('tabStudentName')?.textContent || 'aluno').trim();
       const turmaRaw = (typeof currentTurma !== 'undefined' && currentTurma) ? String(currentTurma) : 'geral';
       return (turmaRaw + '_' + nomeRaw)
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-zA-Z0-9_-]/g, '_')
         .toLowerCase();
-    }
+    };
 
-    async function uploadFotoEstudante(event) {
+    window.uploadFotoEstudante = async function(event) {
       const file = event.target.files?.[0];
       if (!file) return;
 
-      const client = obterClienteSupabaseFoto();
+      const client = window.obterClienteSupabaseFoto();
       if (!client) {
         alert('Não foi possível conectar ao Supabase para salvar a foto.');
         return;
       }
 
-      const chaveLimpa = obterChaveFotoEstudante();
+      const chaveLimpa = window.obterChaveFotoEstudante();
       const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
       const filePath = chaveLimpa + '.' + ext;
 
@@ -2075,7 +2077,7 @@
           .getPublicUrl(filePath);
 
         if (data?.publicUrl) {
-          atualizarFotoEstudanteUI(data.publicUrl);
+          window.atualizarFotoEstudanteUI(data.publicUrl);
           localStorage.setItem('foto_estudante_' + chaveLimpa, data.publicUrl);
         }
       } catch (err) {
@@ -2086,44 +2088,45 @@
         if (icon) icon.style.opacity = '1';
         event.target.value = '';
       }
-    }
+    };
 
-    function carregarFotoDoEstudanteAtual() {
-      const client = obterClienteSupabaseFoto();
+    window.carregarFotoDoEstudanteAtual = function() {
+      const client = window.obterClienteSupabaseFoto();
       if (!client) return;
       const nomeRaw = (document.getElementById('tabStudentName')?.textContent || '').trim();
       if (!nomeRaw || nomeRaw === 'Nº 01 — Estudante') return;
 
-      const chaveLimpa = obterChaveFotoEstudante();
+      const chaveLimpa = window.obterChaveFotoEstudante();
       const cacheUrl = localStorage.getItem('foto_estudante_' + chaveLimpa);
       if (cacheUrl) {
-        atualizarFotoEstudanteUI(cacheUrl);
+        window.atualizarFotoEstudanteUI(cacheUrl);
         return;
       }
 
       const imgTest = new Image();
       const { data: dJpg } = client.storage.from('fotos-estudantes').getPublicUrl(chaveLimpa + '.jpg');
-      imgTest.onload = () => atualizarFotoEstudanteUI(dJpg.publicUrl);
+      imgTest.onload = () => window.atualizarFotoEstudanteUI(dJpg.publicUrl);
       imgTest.onerror = () => {
         const imgPng = new Image();
         const { data: dPng } = client.storage.from('fotos-estudantes').getPublicUrl(chaveLimpa + '.png');
-        imgPng.onload = () => atualizarFotoEstudanteUI(dPng.publicUrl);
-        imgPng.onerror = () => atualizarFotoEstudanteUI(null);
+        imgPng.onload = () => window.atualizarFotoEstudanteUI(dPng.publicUrl);
+        imgPng.onerror = () => window.atualizarFotoEstudanteUI(null);
         imgPng.src = dPng.publicUrl;
       };
       imgTest.src = dJpg.publicUrl;
-    }
+    };
 
     (function observarTrocaEstudanteFoto() {
       const target = document.getElementById('tabStudentName');
       if (!target) return;
-      const observer = new MutationObserver(() => carregarFotoDoEstudanteAtual());
+      const observer = new MutationObserver(() => window.carregarFotoDoEstudanteAtual());
       observer.observe(target, { childList: true, characterData: true, subtree: true });
-      carregarFotoDoEstudanteAtual();
+      window.carregarFotoDoEstudanteAtual();
     })();
     // ==================== FIM FOTOS ====================
   </script>
 </body>
 </html>
+
 
 
