@@ -4,11 +4,98 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portal Conselho de Classe — E.E. José Theodoro de Moraes</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com">
+    // ==================== TEMPO REAL (SUPABASE REALTIME) ====================
+    function iniciarTempoRealSupabase() {
+      if (!supabaseClient) return;
+      supabaseClient
+        .channel('realtime-mapoes-turmas')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'mapoes_turmas' },
+          async (payload) => {
+            console.log('🔄 Atualização recebida em tempo real:', payload);
+            if (typeof sincronizarDoSupabase === 'function') {
+              await sincronizarDoSupabase();
+            }
+            if (typeof renderClassesGrid === 'function') renderClassesGrid();
+            if (typeof currentTurma !== 'undefined' && currentTurma) {
+              if (typeof carregarRegistroDaTurma === 'function') carregarRegistroDaTurma(currentTurma);
+              if (typeof renderMapaoGeral === 'function') renderMapaoGeral();
+              if (typeof currentStudentIndex !== 'undefined' && currentStudentIndex !== null && typeof renderStudent === 'function') {
+                renderStudent(currentStudentIndex);
+              }
+            }
+          }
+        )
+        .subscribe((status) => {
+          console.log('📡 Status Realtime Supabase:', status);
+        });
+    }
+    iniciarTempoRealSupabase();
+  </script>
   <!-- SheetJS para importação de Excel (.xlsx) do Mapão da SED -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js">
+    // ==================== TEMPO REAL (SUPABASE REALTIME) ====================
+    function iniciarTempoRealSupabase() {
+      if (!supabaseClient) return;
+      supabaseClient
+        .channel('realtime-mapoes-turmas')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'mapoes_turmas' },
+          async (payload) => {
+            console.log('🔄 Atualização recebida em tempo real:', payload);
+            if (typeof sincronizarDoSupabase === 'function') {
+              await sincronizarDoSupabase();
+            }
+            if (typeof renderClassesGrid === 'function') renderClassesGrid();
+            if (typeof currentTurma !== 'undefined' && currentTurma) {
+              if (typeof carregarRegistroDaTurma === 'function') carregarRegistroDaTurma(currentTurma);
+              if (typeof renderMapaoGeral === 'function') renderMapaoGeral();
+              if (typeof currentStudentIndex !== 'undefined' && currentStudentIndex !== null && typeof renderStudent === 'function') {
+                renderStudent(currentStudentIndex);
+              }
+            }
+          }
+        )
+        .subscribe((status) => {
+          console.log('📡 Status Realtime Supabase:', status);
+        });
+    }
+    iniciarTempoRealSupabase();
+  </script>
   <!-- Cliente Supabase -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    // ==================== TEMPO REAL (SUPABASE REALTIME) ====================
+    function iniciarTempoRealSupabase() {
+      if (!supabaseClient) return;
+      supabaseClient
+        .channel('realtime-mapoes-turmas')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'mapoes_turmas' },
+          async (payload) => {
+            console.log('🔄 Atualização recebida em tempo real:', payload);
+            if (typeof sincronizarDoSupabase === 'function') {
+              await sincronizarDoSupabase();
+            }
+            if (typeof renderClassesGrid === 'function') renderClassesGrid();
+            if (typeof currentTurma !== 'undefined' && currentTurma) {
+              if (typeof carregarRegistroDaTurma === 'function') carregarRegistroDaTurma(currentTurma);
+              if (typeof renderMapaoGeral === 'function') renderMapaoGeral();
+              if (typeof currentStudentIndex !== 'undefined' && currentStudentIndex !== null && typeof renderStudent === 'function') {
+                renderStudent(currentStudentIndex);
+              }
+            }
+          }
+        )
+        .subscribe((status) => {
+          console.log('📡 Status Realtime Supabase:', status);
+        });
+    }
+    iniciarTempoRealSupabase();
+  </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body {
@@ -1894,6 +1981,35 @@
       alert('✅ Arquivo "portal_conselho_jtm_salvo.html" baixado!\n\nTodos os mapões anexados e registros das salas já estão gravados dentro dele — basta usar ou publicar este arquivo para não precisar anexar novamente.');
     });
 
+  
+    // ==================== TEMPO REAL (SUPABASE REALTIME) ====================
+    function iniciarTempoRealSupabase() {
+      if (!supabaseClient) return;
+      supabaseClient
+        .channel('realtime-mapoes-turmas')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'mapoes_turmas' },
+          async (payload) => {
+            console.log('🔄 Atualização recebida em tempo real:', payload);
+            if (typeof sincronizarDoSupabase === 'function') {
+              await sincronizarDoSupabase();
+            }
+            if (typeof renderClassesGrid === 'function') renderClassesGrid();
+            if (typeof currentTurma !== 'undefined' && currentTurma) {
+              if (typeof carregarRegistroDaTurma === 'function') carregarRegistroDaTurma(currentTurma);
+              if (typeof renderMapaoGeral === 'function') renderMapaoGeral();
+              if (typeof currentStudentIndex !== 'undefined' && currentStudentIndex !== null && typeof renderStudent === 'function') {
+                renderStudent(currentStudentIndex);
+              }
+            }
+          }
+        )
+        .subscribe((status) => {
+          console.log('📡 Status Realtime Supabase:', status);
+        });
+    }
+    iniciarTempoRealSupabase();
   </script>
 </body>
 </html>
