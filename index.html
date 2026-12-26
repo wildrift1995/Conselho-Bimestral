@@ -1386,15 +1386,14 @@
   const _listaLog = JSON.parse(localStorage.getItem(_chaveLog) || '[]');
   const _turmaLog = (typeof currentTurma !== 'undefined' && currentTurma) ? (currentTurma.nome || currentTurma.id || '') : '';
   const _estLog = (document.getElementById('tabStudentName')?.textContent || '').trim();
-  _listaLog.push({
-    data: new Date().toLocaleString('pt-BR'),
-    turma: _turmaLog,
-    estudante: _estLog || 'Estudante',
-    detalhe: (typeof alteracoesPendentes !== 'undefined' && alteracoesPendentes.length > 0)
-      ? Array.from(new Set(alteracoesPendentes)).join(', ')
-      : 'Notas e/ou faltas atualizadas'
-  });
-  localStorage.setItem(_chaveLog, JSON.stringify(_listaLog));
+  if (typeof alteracoesPendentes !== 'undefined' && alteracoesPendentes.length > 0) {
+    _listaLog.push({
+      turma: _turmaLog,
+      estudante: _estLog || 'Estudante',
+      detalhe: Array.from(new Set(alteracoesPendentes)).join(', ')
+    });
+    localStorage.setItem(_chaveLog, JSON.stringify(_listaLog));
+  }
   if (typeof alteracoesPendentes !== 'undefined') alteracoesPendentes = [];
 } catch (_e) { console.error('Erro ao gravar log:', _e); }
 alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
@@ -1851,7 +1850,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
                           const nNome = norm(nomeSala);
                           const nId = norm(idSala);
                           if (!nHist || nHist === nNome || nHist === nId || (nId && nHist.includes(nId)) || (nNome && nNome.includes(nHist))) {
-                            partes.push('• ' + h.estudante + ': ' + h.detalhe + ' (' + h.data + ')');
+                            if (h.detalhe && !String(h.detalhe).toLowerCase().includes('notas e/ou faltas atualizadas') && !String(h.detalhe).toLowerCase().includes('nota/falta alterada')) { partes.push('• ' + h.estudante + ': ' + h.detalhe); }
                           }
                         });
                       } catch (e) {}
@@ -2603,7 +2602,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       historico.forEach(h => {
         blocos.push(`<div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg">
           <strong>${h.turma}</strong> — <span>${h.estudante}</span>: ${h.detalhe}
-          <span class="text-xs text-slate-500 ml-2">(${h.data})</span>
+          
         </div>`);
       });
 
@@ -2675,6 +2674,8 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
 </body>
 </html>
+
+
 
 
 
