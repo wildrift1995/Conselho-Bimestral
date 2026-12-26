@@ -2798,21 +2798,12 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
   })();
 </script>
 <script>
-  window.limparAlteracoesConselho = function () {
-    if (!confirm('Deseja realmente limpar TODAS as alterações e deixar Alunos Destaques, Indisciplina e Perfil da Sala em branco em TODAS as salas (inclusive no relatório PDF)?')) {
+  window.limparAlteracoesConselho = async function () {
+    if (!confirm('Deseja realmente limpar TODAS as alterações e deixar Alunos Destaques, Indisciplina e Perfil da Sala em branco em TODAS as salas e para TODOS os logins (inclusive no relatório PDF)?')) {
       return;
     }
 
-    // 1. Zera os dados diretamente em TODAS as salas da variável TURMAS (isso zera o relatório PDF!)
-    if (typeof TURMAS !== 'undefined' && Array.isArray(TURMAS)) {
-      TURMAS.forEach(function (t) {
-        t.destaques = '';
-        t.indisciplina = '';
-        t.perfil = '';
-      });
-    }
-
-    // 2. Limpa os 3 campos visíveis na tela e avisa o sistema
+    // 1. Limpa os 3 campos visíveis na tela
     ['alunosDestaquesInput', 'alunosIndisciplinaInput', 'perfilSalaInput'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) {
@@ -2821,6 +2812,26 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         el.dispatchEvent(new Event('change', { bubbles: true }));
       }
     });
+
+    // 2. Zera os dados em TODAS as salas na memória (TURMAS) e salva no Supabase
+    var falhas = 0;
+    if (typeof TURMAS !== 'undefined' && Array.isArray(TURMAS)) {
+      for (var i = 0; i < TURMAS.length; i++) {
+        var t = TURMAS[i];
+        t.destaques = '';
+        t.indisciplina = '';
+        t.perfil = '';
+        if (typeof salvarTurmaNaNuvem === 'function') {
+          try {
+            var res = await salvarTurmaNaNuvem(t);
+            if (res && res.ok === false) falhas++;
+          } catch (e) {
+            falhas++;
+            console.error('Erro ao limpar turma no Supabase:', t.nome, e);
+          }
+        }
+      }
+    }
 
     // 3. Limpa o histórico e registros salvos no navegador sem mexer no login
     localStorage.removeItem('historico_alteracoes_conselho');
@@ -2831,11 +2842,16 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       }
     });
 
-    alert('Tudo limpo! Os campos e o relatório PDF de todas as salas estão em branco.');
+    if (falhas > 0) {
+      alert('Os campos locais foram limpos, mas houve erro ao atualizar ' + falhas + ' sala(s) no Supabase. Verifique o Console (F12).');
+    } else {
+      alert('Tudo limpo no sistema e no Supabase! Os campos e o relatório PDF de todas as salas estão em branco para todos os logins.');
+    }
   };
 </script>
 </body>
 </html>
+
 
 
 
