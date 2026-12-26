@@ -2761,14 +2761,8 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       btn.style.marginLeft = '6px';
 
       btn.addEventListener('click', function () {
-        const lista = JSON.parse(localStorage.getItem('historico_alteracoes_conselho') || '[]');
-        if (lista.length === 0) {
-          alert('Não há alterações registradas para limpar.');
-          return;
-        }
-        if (confirm('Deseja realmente apagar as ' + lista.length + ' alterações registradas no relatório?')) {
-          localStorage.removeItem('historico_alteracoes_conselho');
-          alert('Histórico de alterações limpo com sucesso!');
+        if (typeof limparAlteracoesConselho === 'function') {
+          limparAlteracoesConselho();
         }
       });
 
