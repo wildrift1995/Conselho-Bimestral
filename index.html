@@ -2797,8 +2797,46 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     });
   })();
 </script>
+<script>
+  window.limparAlteracoesConselho = function () {
+    if (!confirm('Deseja realmente limpar TODAS as alterações e deixar Alunos Destaques, Indisciplina e Perfil da Sala em branco em TODAS as salas (inclusive no relatório PDF)?')) {
+      return;
+    }
+
+    // 1. Zera os dados diretamente em TODAS as salas da variável TURMAS (isso zera o relatório PDF!)
+    if (typeof TURMAS !== 'undefined' && Array.isArray(TURMAS)) {
+      TURMAS.forEach(function (t) {
+        t.destaques = '';
+        t.indisciplina = '';
+        t.perfil = '';
+      });
+    }
+
+    // 2. Limpa os 3 campos visíveis na tela e avisa o sistema
+    ['alunosDestaquesInput', 'alunosIndisciplinaInput', 'perfilSalaInput'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.value = '';
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+
+    // 3. Limpa o histórico e registros salvos no navegador sem mexer no login
+    localStorage.removeItem('historico_alteracoes_conselho');
+    Object.keys(localStorage).forEach(function (chave) {
+      var c = chave.toLowerCase();
+      if (c.indexOf('registro') !== -1 || c.indexOf('destaque') !== -1 || c.indexOf('indisciplina') !== -1 || c.indexOf('perfil') !== -1) {
+        localStorage.removeItem(chave);
+      }
+    });
+
+    alert('Tudo limpo! Os campos e o relatório PDF de todas as salas estão em branco.');
+  };
+</script>
 </body>
 </html>
+
 
 
 
