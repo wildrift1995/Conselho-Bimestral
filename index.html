@@ -1841,8 +1841,9 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
                       }
                       try {
                         const hist = JSON.parse(localStorage.getItem('historico_alteracoes_conselho') || '[]');
-                        const nomeSala = (typeof turma !== 'undefined' && turma) ? (turma.nome || turma.id || '').toLowerCase() : '';
-                        const idSala = (typeof turma !== 'undefined' && turma) ? (turma.id || '').toLowerCase() : '';
+                        const _sRef = (typeof turma !== 'undefined' && turma) ? turma : ((typeof t !== 'undefined' && t) ? t : null);
+                        const nomeSala = _sRef ? (_sRef.nome || _sRef.id || '').toLowerCase() : '';
+                        const idSala = _sRef ? (_sRef.id || '').toLowerCase() : '';
                         hist.forEach(h => {
                           const tHist = String(h.turma || '').toLowerCase();
                           const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\bano\b/g, '').replace(/[^a-z0-9]/g, '');
@@ -2674,6 +2675,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
 </body>
 </html>
+
 
 
 
