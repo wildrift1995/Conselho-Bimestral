@@ -1390,7 +1390,7 @@
     _listaLog.push({
       turma: _turmaLog,
       estudante: _estLog || 'Estudante',
-      detalhe: Array.from(new Set(alteracoesPendentes)).join(', ')
+      detalhe: Array.from(new Set(alteracoesPendentes.map(a => typeof a === "string" ? a : a.texto))).join(', ')
     });
     localStorage.setItem(_chaveLog, JSON.stringify(_listaLog));
   }
@@ -1832,38 +1832,53 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
               </div>
                 <div class="box" style="grid-column: 1 / -1; background: #fffbeb; border: 1px solid #fcd34d; margin-top: 8px;">
                   <div class="box-title" style="color: #92400e;">📝 Alterações Realizadas no Conselho</div>
-                  <div class="box-content" style="white-space: pre-line;">${
+                  <div class="box-content" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">${
                     (() => {
-                      const partes = [];
-                      if (typeof turma !== 'undefined' && turma && turma.anotacoes && turma.anotacoes.trim()) {
-                        partes.push(turma.anotacoes.trim());
-                      }
+                      const notasPorAluno = {};
+                      const faltasPorAluno = {};
                       try {
                         const hist = JSON.parse(localStorage.getItem('historico_alteracoes_conselho') || '[]');
                         const _sRef = (typeof turma !== 'undefined' && turma) ? turma : ((typeof t !== 'undefined' && t) ? t : null);
-                        const nomeSala = _sRef ? (_sRef.nome || _sRef.id || '').toLowerCase() : '';
-                        const idSala = _sRef ? (_sRef.id || '').toLowerCase() : '';
-                        const porEstudante = {};
+                        const nomeSala = _sRef ? (_sRef.nome || _sRef.id || '') : '';
+                        const idSala = _sRef ? (_sRef.id || '') : '';
+                        const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\bano\b/g, '').replace(/[^a-z0-9]/g, '');
+                        const nNome = norm(nomeSala);
+                        const nId = norm(idSala);
+
                         hist.forEach(h => {
-                          const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\bano\b/g, '').replace(/[^a-z0-9]/g, '');
                           const nHist = norm(h.turma);
-                          const nNome = norm(nomeSala);
-                          const nId = norm(idSala);
                           if (!nHist || nHist === nNome || nHist === nId || (nId && nHist.includes(nId)) || (nNome && nNome.includes(nHist))) {
+                            const est = String(h.estudante || 'Estudante').trim();
                             const det = String(h.detalhe || '').trim();
                             if (!det || det.toLowerCase().includes('notas e/ou faltas atualizadas') || det.toLowerCase().includes('nota/falta alterada')) return;
-                            const est = String(h.estudante || 'Estudante').trim();
-                            if (!porEstudante[est]) porEstudante[est] = [];
-                            if (!porEstudante[est].includes(det)) {
-                              porEstudante[est].push(det);
-                            }
+
+                            const itens = det.split(',').map(x => x.trim()).filter(Boolean);
+                            itens.forEach(item => {
+                              if (item.toLowerCase().includes('compensar') || item.toLowerCase().includes('falta')) {
+                                if (!faltasPorAluno[est]) faltasPorAluno[est] = [];
+                                if (!faltasPorAluno[est].includes(item)) faltasPorAluno[est].push(item);
+                              } else {
+                                if (!notasPorAluno[est]) notasPorAluno[est] = [];
+                                if (!notasPorAluno[est].includes(item)) notasPorAluno[est].push(item);
+                              }
+                            });
                           }
                         });
-                        Object.keys(porEstudante).forEach(est => {
-                          partes.push('• ' + est + ': ' + porEstudante[est].join(' e '));
-                        });
                       } catch (e) {}
-                      return partes.length ? partes.join('\n') : '<em>Nenhuma alteração registrada para esta sala.</em>';
+
+                      const listaNotas = Object.keys(notasPorAluno).map(e => `• <strong>${e}:</strong> ${notasPorAluno[e].join(' e ')}`);
+                      const listaFaltas = Object.keys(faltasPorAluno).map(e => `• <strong>${e}:</strong> ${faltasPorAluno[e].join(' e ')}`);
+
+                      return `
+                        <div style="border-right: 1px solid #fcd34d; padding-right: 10px;">
+                          <div style="font-weight: 700; color: #92400e; margin-bottom: 4px; font-size: 11px;">ALTERAÇÕES DE NOTAS</div>
+                          <div style="white-space: pre-line; font-size: 11px;">${listaNotas.length ? listaNotas.join('\n') : '<em>Nenhuma nota alterada.</em>'}</div>
+                        </div>
+                        <div style="padding-left: 2px;">
+                          <div style="font-weight: 700; color: #92400e; margin-bottom: 4px; font-size: 11px;">COMPENSAÇÃO DE FALTAS</div>
+                          <div style="white-space: pre-line; font-size: 11px;">${listaFaltas.length ? listaFaltas.join('\n') : '<em>Nenhuma falta compensada.</em>'}</div>
+                        </div>
+                      `;
                     })()
                   }</div>
                 </div>
@@ -2634,27 +2649,64 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     };
 
     // Guarda temporariamente os campos modificados na tela de edição de notas/faltas
-    let alteracoesPendentes = [];
+        let alteracoesPendentes = [];
+    const valoresOriginaisEdicao = new WeakMap();
+
+    document.addEventListener('focusin', function(ev) {
+      const el = ev.target;
+      if (!el || !['INPUT', 'SELECT'].includes(el.tagName)) return;
+      if (!valoresOriginaisEdicao.has(el)) {
+        valoresOriginaisEdicao.set(el, String(el.value || '').trim());
+      }
+    }, true);
 
     document.addEventListener('change', function(ev) {
       const el = ev.target;
-      if (!el || !['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) return;
+      if (!el || !['INPUT', 'SELECT'].includes(el.tagName)) return;
       if (['studentPhotoInput', 'pmBatchInput', 'pmClassSelect', 'studentSelect', 'alunosDestaqueInput', 'alunosIndisciplinaInput', 'perfilSalaInput'].includes(el.id)) return;
 
-      // Só captura se estivermos dentro da visualização de um estudante
       const nomeEst = (document.getElementById('tabStudentName')?.textContent || '').trim();
       if (!nomeEst || nomeEst.startsWith('Fechamento') || nomeEst === 'Nº 01 — Estudante') return;
 
-      // Tenta descobrir o nome da disciplina na mesma linha (tr ou div)
-      const linha = el.closest('tr') || el.closest('.grid') || el.parentElement?.parentElement;
-      const primeiraCelula = linha ? (linha.querySelector('td, .font-semibold, .font-bold')?.textContent || '').trim() : '';
-      const disc = (primeiraCelula && primeiraCelula.length < 50) ? primeiraCelula : '';
-      const valor = el.value;
-      const placeholder = (el.placeholder || el.getAttribute('aria-label') || '').toLowerCase();
-      const tipo = placeholder.includes('falta') ? 'Falta' : (placeholder.includes('ac') ? 'AC' : 'Nota/Falta');
+      // Sobe a partir do input até encontrar um elemento que tenha o nome da matéria E apenas os inputs daquela linha (<= 4 inputs)
+      let container = el.parentElement;
+      while (container && container !== document.body) {
+        const inputsNaLinha = container.querySelectorAll('input, select');
+        if (inputsNaLinha.length >= 2 && inputsNaLinha.length <= 4) {
+          break;
+        }
+        container = container.parentElement;
+      }
 
-      const desc = disc ? `${disc} (${tipo}: ${valor})` : `${tipo} alterado(a) para ${valor}`;
-      alteracoesPendentes.push(desc);
+      // Lê apenas o texto da matéria dentro daquele container específico
+      let disc = '';
+      if (container) {
+        const rawTxt = (container.querySelector('td, label, span, div')?.textContent || container.textContent || '')
+          .replace(/[•●]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        disc = rawTxt.split(/\s{2,}/)[0].replace(/[0-9]+/g, '').trim();
+        if (disc.length > 45) disc = disc.slice(0, 45).trim();
+      }
+
+      // Descobre se é NOTA (1º campo da linha) ou FALTA (2º campo da linha)
+      const inputsLinha = container ? Array.from(container.querySelectorAll('input, select')) : [];
+      const pos = inputsLinha.indexOf(el);
+      const ehFalta = (pos === 1) || (el.placeholder || '').toLowerCase().includes('falta') || (el.name || '').toLowerCase().includes('falta');
+      const ehAC = (pos === 2);
+
+      if (ehAC) return; // Ignora coluna AC se não quiser no relatório
+
+      const valorNovo = String(el.value || '').trim();
+      const valorAntigo = valoresOriginaisEdicao.has(el) ? valoresOriginaisEdicao.get(el) : '';
+      if (valorAntigo === valorNovo) return;
+
+      const desc = ehFalta
+        ? `${disc} (compensar ${valorNovo} falta${Number(valorNovo) === 1 ? '' : 's'})`
+        : `${disc} (alterar nota ${valorAntigo} para ${valorNovo})`;
+
+      alteracoesPendentes.push({ tipo: ehFalta ? 'falta' : 'nota', texto: desc });
+      valoresOriginaisEdicao.set(el, valorNovo);
     }, true);
 
     // Grava no histórico assim que qualquer botão "Salvar" for clicado
@@ -2669,7 +2721,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       if (!nomeEst || nomeEst.startsWith('Fechamento') || nomeEst === 'Nº 01 — Estudante') return;
 
       if (alteracoesPendentes.length > 0) {
-        const resumo = Array.from(new Set(alteracoesPendentes)).join(', ');
+        const resumo = Array.from(new Set(alteracoesPendentes.map(a => typeof a === "string" ? a : a.texto))).join(', ');
         window.registrarAlteracaoAutomatica(nomeTurma, nomeEst, resumo);
         alteracoesPendentes = [];
       } else {
@@ -2683,6 +2735,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
 </body>
 </html>
+
 
 
 
