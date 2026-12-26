@@ -2068,6 +2068,64 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       setTimeout(function() { window.print(); }, 350);
     };
   <\/script>
+<script>
+  (function () {
+    function criarBotaoLimpar() {
+      if (document.getElementById('btnLimparHistoricoConselho')) return true;
+
+      const btnPdf = document.getElementById('exportPdfBtn');
+      if (!btnPdf || !btnPdf.parentElement) return false;
+
+      const btn = document.createElement('button');
+      btn.id = 'btnLimparHistoricoConselho';
+      btn.type = 'button';
+      btn.textContent = 'Limpar Alterações';
+      btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition cursor-pointer';
+      btn.style.marginLeft = '6px';
+
+      btn.addEventListener('click', function () {
+        const lista = JSON.parse(localStorage.getItem('historico_alteracoes_conselho') || '[]');
+        if (lista.length === 0) {
+          alert('Não há alterações registradas para limpar.');
+          return;
+        }
+        if (confirm('Deseja realmente apagar as ' + lista.length + ' alterações registradas no relatório?')) {
+          localStorage.removeItem('historico_alteracoes_conselho');
+          alert('Histórico de alterações limpo com sucesso!');
+        }
+      });
+
+      btnPdf.parentElement.insertBefore(btn, btnPdf.nextSibling);
+      return true;
+    }
+
+    // Sincroniza junto com o botão Exportar PDF quando o login é feito
+    const intervalo = setInterval(function () {
+      const btnPdf = document.getElementById('exportPdfBtn');
+      if (btnPdf && !btnPdf.classList.contains('hidden')) {
+        criarBotaoLimpar();
+        clearInterval(intervalo);
+      }
+    }, 300);
+
+    // Também observa caso o usuário faça logout e login novamente
+    document.addEventListener('DOMContentLoaded', function () {
+      const btnPdf = document.getElementById('exportPdfBtn');
+      if (btnPdf) {
+        new MutationObserver(function () {
+          const btnLimpar = document.getElementById('btnLimparHistoricoConselho');
+          if (btnPdf.classList.contains('hidden')) {
+            if (btnLimpar) btnLimpar.classList.add('hidden');
+          } else {
+            criarBotaoLimpar();
+            const novoBtn = document.getElementById('btnLimparHistoricoConselho');
+            if (novoBtn) novoBtn.classList.remove('hidden');
+          }
+        }).observe(btnPdf, { attributes: true, attributeFilter: ['class'] });
+      }
+    });
+  })();
+</script>
 </body>
 </html>`);
       printWin.document.close();
@@ -2745,8 +2803,67 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
   })();
 </script>
 <!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
+<script>
+  (function () {
+    function criarBotaoLimpar() {
+      if (document.getElementById('btnLimparHistoricoConselho')) return true;
+
+      const btnPdf = document.getElementById('exportPdfBtn');
+      if (!btnPdf || !btnPdf.parentElement) return false;
+
+      const btn = document.createElement('button');
+      btn.id = 'btnLimparHistoricoConselho';
+      btn.type = 'button';
+      btn.textContent = 'Limpar Alterações';
+      btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition cursor-pointer';
+      btn.style.marginLeft = '6px';
+
+      btn.addEventListener('click', function () {
+        const lista = JSON.parse(localStorage.getItem('historico_alteracoes_conselho') || '[]');
+        if (lista.length === 0) {
+          alert('Não há alterações registradas para limpar.');
+          return;
+        }
+        if (confirm('Deseja realmente apagar as ' + lista.length + ' alterações registradas no relatório?')) {
+          localStorage.removeItem('historico_alteracoes_conselho');
+          alert('Histórico de alterações limpo com sucesso!');
+        }
+      });
+
+      btnPdf.parentElement.insertBefore(btn, btnPdf.nextSibling);
+      return true;
+    }
+
+    // Sincroniza junto com o botão Exportar PDF quando o login é feito
+    const intervalo = setInterval(function () {
+      const btnPdf = document.getElementById('exportPdfBtn');
+      if (btnPdf && !btnPdf.classList.contains('hidden')) {
+        criarBotaoLimpar();
+        clearInterval(intervalo);
+      }
+    }, 300);
+
+    // Também observa caso o usuário faça logout e login novamente
+    document.addEventListener('DOMContentLoaded', function () {
+      const btnPdf = document.getElementById('exportPdfBtn');
+      if (btnPdf) {
+        new MutationObserver(function () {
+          const btnLimpar = document.getElementById('btnLimparHistoricoConselho');
+          if (btnPdf.classList.contains('hidden')) {
+            if (btnLimpar) btnLimpar.classList.add('hidden');
+          } else {
+            criarBotaoLimpar();
+            const novoBtn = document.getElementById('btnLimparHistoricoConselho');
+            if (novoBtn) novoBtn.classList.remove('hidden');
+          }
+        }).observe(btnPdf, { attributes: true, attributeFilter: ['class'] });
+      }
+    });
+  })();
+</script>
 </body>
 </html>
+
 
 
 
