@@ -319,6 +319,9 @@
           <button id="exportPdfBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition" title="Gera o relatório consolidado em PDF com Destaques, Indisciplina e Perfil de todas as salas">
             <span>📄</span> Exportar Relatório (PDF)
           </button>
+              <button id="btnLimparHistoricoConselho" type="button" onclick="limparAlteracoesConselho()" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors cursor-pointer" style="margin-left: 6px;">
+                🗑️ Limpar Alterações
+              </button>
           <button id="openPhotosManagerBtn" type="button" onclick="window.abrirGerenciadorFotos()" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition" title="Gerenciar fotos dos estudantes por sala (exclusivo Coordenação)"><span>📷</span> Gerenciar Fotos</button>
 
           <button id="exportHtmlBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition" title="Baixa uma cópia do arquivo HTML já com todos os mapões e registros embutidos dentro dele">
@@ -2043,6 +2046,9 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
   <div class="toolbar">
     <span>Pré-visualização do Relatório Consolidado (${totalPreenchidas} de ${turmasParaExportar.length} salas com registro)</span>
     <button onclick="window.print()">🖨️ Salvar como PDF / Imprimir</button>
+              <button id="btnLimparHistoricoConselho" type="button" onclick="limparAlteracoesConselho()" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors cursor-pointer" style="margin-left: 6px;">
+                🗑️ Limpar Alterações
+              </button>
   </div>
   <div class="container">
     <div class="doc-header">
@@ -2069,44 +2075,19 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     };
   <\/script>
 
+
 <script>
-  (function() {
-    function adicionarBotaoLimpar() {
-      if (document.getElementById('btnLimparHistoricoConselho')) return true;
-
-      const candidatos = Array.from(document.querySelectorAll('button, a'));
-      const btnPdf = candidatos.find(el => (el.textContent || '').trim().includes('Exportar Relatório'));
-      if (!btnPdf || !btnPdf.parentElement) return false;
-
-      const btnLimpar = document.createElement('button');
-      btnLimpar.id = 'btnLimparHistoricoConselho';
-      btnLimpar.type = 'button';
-      btnLimpar.textContent = '🗑️ Limpar Alterações';
-      btnLimpar.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors cursor-pointer';
-      btnLimpar.style.marginLeft = '6px';
-
-      btnLimpar.addEventListener('click', function() {
-        const lista = JSON.parse(localStorage.getItem('historico_alteracoes_conselho') || '[]');
-        if (lista.length === 0) {
-          alert('Não há alterações registradas para limpar.');
-          return;
-        }
-        if (confirm('Deseja realmente apagar as ' + lista.length + ' alterações registradas no relatório?')) {
-          localStorage.removeItem('historico_alteracoes_conselho');
-          alert('Histórico de alterações limpo com sucesso!');
-        }
-      });
-
-      btnPdf.parentElement.insertBefore(btnLimpar, btnPdf.nextSibling);
-      return true;
+  function limparAlteracoesConselho() {
+    const lista = JSON.parse(localStorage.getItem('historico_alteracoes_conselho') || '[]');
+    if (lista.length === 0) {
+      alert('Não há alterações registradas para limpar.');
+      return;
     }
-
-    adicionarBotaoLimpar();
-    const timer = setInterval(function() {
-      if (adicionarBotaoLimpar()) clearInterval(timer);
-    }, 500);
-    setTimeout(() => clearInterval(timer), 15000);
-  })();
+    if (confirm('Deseja realmente apagar as ' + lista.length + ' alterações registradas no relatório?')) {
+      localStorage.removeItem('historico_alteracoes_conselho');
+      alert('Histórico de alterações limpo com sucesso!');
+    }
+  }
 </script>
 </body>
 </html>`);
@@ -2779,47 +2760,23 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 <!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
 
+
 <script>
-  (function() {
-    function adicionarBotaoLimpar() {
-      if (document.getElementById('btnLimparHistoricoConselho')) return true;
-
-      const candidatos = Array.from(document.querySelectorAll('button, a'));
-      const btnPdf = candidatos.find(el => (el.textContent || '').trim().includes('Exportar Relatório'));
-      if (!btnPdf || !btnPdf.parentElement) return false;
-
-      const btnLimpar = document.createElement('button');
-      btnLimpar.id = 'btnLimparHistoricoConselho';
-      btnLimpar.type = 'button';
-      btnLimpar.textContent = '🗑️ Limpar Alterações';
-      btnLimpar.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg transition-colors cursor-pointer';
-      btnLimpar.style.marginLeft = '6px';
-
-      btnLimpar.addEventListener('click', function() {
-        const lista = JSON.parse(localStorage.getItem('historico_alteracoes_conselho') || '[]');
-        if (lista.length === 0) {
-          alert('Não há alterações registradas para limpar.');
-          return;
-        }
-        if (confirm('Deseja realmente apagar as ' + lista.length + ' alterações registradas no relatório?')) {
-          localStorage.removeItem('historico_alteracoes_conselho');
-          alert('Histórico de alterações limpo com sucesso!');
-        }
-      });
-
-      btnPdf.parentElement.insertBefore(btnLimpar, btnPdf.nextSibling);
-      return true;
+  function limparAlteracoesConselho() {
+    const lista = JSON.parse(localStorage.getItem('historico_alteracoes_conselho') || '[]');
+    if (lista.length === 0) {
+      alert('Não há alterações registradas para limpar.');
+      return;
     }
-
-    adicionarBotaoLimpar();
-    const timer = setInterval(function() {
-      if (adicionarBotaoLimpar()) clearInterval(timer);
-    }, 500);
-    setTimeout(() => clearInterval(timer), 15000);
-  })();
+    if (confirm('Deseja realmente apagar as ' + lista.length + ' alterações registradas no relatório?')) {
+      localStorage.removeItem('historico_alteracoes_conselho');
+      alert('Histórico de alterações limpo com sucesso!');
+    }
+  }
 </script>
 </body>
 </html>
+
 
 
 
