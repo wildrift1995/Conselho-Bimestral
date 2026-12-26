@@ -1843,15 +1843,24 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
                         const _sRef = (typeof turma !== 'undefined' && turma) ? turma : ((typeof t !== 'undefined' && t) ? t : null);
                         const nomeSala = _sRef ? (_sRef.nome || _sRef.id || '').toLowerCase() : '';
                         const idSala = _sRef ? (_sRef.id || '').toLowerCase() : '';
+                        const porEstudante = {};
                         hist.forEach(h => {
-                          const tHist = String(h.turma || '').toLowerCase();
                           const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\bano\b/g, '').replace(/[^a-z0-9]/g, '');
                           const nHist = norm(h.turma);
                           const nNome = norm(nomeSala);
                           const nId = norm(idSala);
                           if (!nHist || nHist === nNome || nHist === nId || (nId && nHist.includes(nId)) || (nNome && nNome.includes(nHist))) {
-                            if (h.detalhe && !String(h.detalhe).toLowerCase().includes('notas e/ou faltas atualizadas') && !String(h.detalhe).toLowerCase().includes('nota/falta alterada')) { partes.push('• ' + h.estudante + ': ' + h.detalhe); }
+                            const det = String(h.detalhe || '').trim();
+                            if (!det || det.toLowerCase().includes('notas e/ou faltas atualizadas') || det.toLowerCase().includes('nota/falta alterada')) return;
+                            const est = String(h.estudante || 'Estudante').trim();
+                            if (!porEstudante[est]) porEstudante[est] = [];
+                            if (!porEstudante[est].includes(det)) {
+                              porEstudante[est].push(det);
+                            }
                           }
+                        });
+                        Object.keys(porEstudante).forEach(est => {
+                          partes.push('• ' + est + ': ' + porEstudante[est].join(' e '));
                         });
                       } catch (e) {}
                       return partes.length ? partes.join('\n') : '<em>Nenhuma alteração registrada para esta sala.</em>';
@@ -2674,6 +2683,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
 </body>
 </html>
+
 
 
 
