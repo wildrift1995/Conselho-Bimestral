@@ -168,6 +168,77 @@
     }
   }
 </style>
+<style id="temaFachadaEscola">
+  :root {
+    --escola-terracota: #9e3223;
+    --escola-terracota-escuro: #7a2418;
+    --escola-laranja: #ea6a1f;
+    --escola-mostarda: #d99026;
+    --escola-concreto: #524d47;
+    --escola-fundo: #f6f2ed;
+  }
+
+  /* Fundo geral suave em tom off-white quente */
+  body {
+    background-color: var(--escola-fundo) !important;
+  }
+
+  /* Tela de login com a fachada da escola ao fundo */
+  #loginScreen {
+    background-image:
+      linear-gradient(135deg, rgba(82, 77, 71, 0.72), rgba(158, 50, 35, 0.58)),
+      url('fachada.jpg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+  }
+
+  /* Card de login em efeito vidro elegante */
+  #loginCard {
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.65) !important;
+    border-top: 5px solid var(--escola-laranja) !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28) !important;
+  }
+
+  /* Botão principal de login na cor terracota */
+  #loginScreen button[type="submit"] {
+    background: linear-gradient(90deg, var(--escola-terracota), var(--escola-laranja)) !important;
+    border: none !important;
+    color: #fff !important;
+    box-shadow: 0 6px 16px rgba(158, 50, 35, 0.30) !important;
+  }
+  #loginScreen button[type="submit"]:hover {
+    background: linear-gradient(90deg, var(--escola-terracota-escuro), #d45a14) !important;
+  }
+
+  /* Foco dos campos com o laranja da fachada */
+  #loginScreen input:focus,
+  #loginScreen select:focus {
+    border-color: var(--escola-laranja) !important;
+    box-shadow: 0 0 0 3px rgba(234, 106, 31, 0.22) !important;
+    outline: none !important;
+  }
+
+  /* Destaque no topo das telas internas (salas e alunos) */
+  #classesScreen > div,
+  #studentScreen > div {
+    border-top: 4px solid var(--escola-terracota);
+  }
+
+  /* Cards das turmas com faixa superior na cor mostarda/laranja */
+  #classesGrid > div {
+    border-top: 3px solid var(--escola-mostarda) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+  }
+  #classesGrid > div:hover {
+    border-top-color: var(--escola-laranja) !important;
+    box-shadow: 0 10px 20px rgba(82, 77, 71, 0.12) !important;
+    transform: translateY(-2px);
+  }
+</style>
 </head>
 <body class="min-h-screen text-slate-800">
 
@@ -2038,6 +2109,77 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     }
   }
 </style>
+<style id="temaFachadaEscola">
+  :root {
+    --escola-terracota: #9e3223;
+    --escola-terracota-escuro: #7a2418;
+    --escola-laranja: #ea6a1f;
+    --escola-mostarda: #d99026;
+    --escola-concreto: #524d47;
+    --escola-fundo: #f6f2ed;
+  }
+
+  /* Fundo geral suave em tom off-white quente */
+  body {
+    background-color: var(--escola-fundo) !important;
+  }
+
+  /* Tela de login com a fachada da escola ao fundo */
+  #loginScreen {
+    background-image:
+      linear-gradient(135deg, rgba(82, 77, 71, 0.72), rgba(158, 50, 35, 0.58)),
+      url('fachada.jpg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-attachment: fixed !important;
+  }
+
+  /* Card de login em efeito vidro elegante */
+  #loginCard {
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.65) !important;
+    border-top: 5px solid var(--escola-laranja) !important;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28) !important;
+  }
+
+  /* Botão principal de login na cor terracota */
+  #loginScreen button[type="submit"] {
+    background: linear-gradient(90deg, var(--escola-terracota), var(--escola-laranja)) !important;
+    border: none !important;
+    color: #fff !important;
+    box-shadow: 0 6px 16px rgba(158, 50, 35, 0.30) !important;
+  }
+  #loginScreen button[type="submit"]:hover {
+    background: linear-gradient(90deg, var(--escola-terracota-escuro), #d45a14) !important;
+  }
+
+  /* Foco dos campos com o laranja da fachada */
+  #loginScreen input:focus,
+  #loginScreen select:focus {
+    border-color: var(--escola-laranja) !important;
+    box-shadow: 0 0 0 3px rgba(234, 106, 31, 0.22) !important;
+    outline: none !important;
+  }
+
+  /* Destaque no topo das telas internas (salas e alunos) */
+  #classesScreen > div,
+  #studentScreen > div {
+    border-top: 4px solid var(--escola-terracota);
+  }
+
+  /* Cards das turmas com faixa superior na cor mostarda/laranja */
+  #classesGrid > div {
+    border-top: 3px solid var(--escola-mostarda) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+  }
+  #classesGrid > div:hover {
+    border-top-color: var(--escola-laranja) !important;
+    box-shadow: 0 10px 20px rgba(82, 77, 71, 0.12) !important;
+    transform: translateY(-2px);
+  }
+</style>
 </head>
 <body>
   <div class="toolbar">
@@ -2851,6 +2993,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 </body>
 </html>
+
 
 
 
