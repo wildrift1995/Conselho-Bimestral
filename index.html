@@ -2668,42 +2668,54 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       const nomeEst = (document.getElementById('tabStudentName')?.textContent || '').trim();
       if (!nomeEst || nomeEst.startsWith('Fechamento') || nomeEst === 'Nº 01 — Estudante') return;
 
-      // Sobe a partir do input até encontrar um elemento que tenha o nome da matéria E apenas os inputs daquela linha (<= 4 inputs)
+      // 1. Sobe a partir do input até achar a LINHA da matéria que contenha TEXTO (letras) + os inputs daquela linha (2 a 4 campos)
       let container = el.parentElement;
+      let disc = '';
       while (container && container !== document.body) {
         const inputsNaLinha = container.querySelectorAll('input, select');
-        if (inputsNaLinha.length >= 2 && inputsNaLinha.length <= 4) {
+        // Pega o texto apenas fora dos inputs
+        let clone = container.cloneNode(true);
+        clone.querySelectorAll('input, select, button').forEach(n => n.remove());
+        const txtLimpo = (clone.textContent || '')
+          .replace(/[•●]/g, '')
+          .replace(/[0-9]+/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (txtLimpo.length >= 3 && inputsNaLinha.length >= 1 && inputsNaLinha.length <= 4) {
+          disc = txtLimpo.toUpperCase();
           break;
         }
         container = container.parentElement;
       }
 
-      // Lê apenas o texto da matéria dentro daquele container específico
-      let disc = '';
-      if (container) {
-        const rawTxt = (container.querySelector('td, label, span, div')?.textContent || container.textContent || '')
-          .replace(/[•●]/g, '')
-          .replace(/\s+/g, ' ')
-          .trim();
-        disc = rawTxt.split(/\s{2,}/)[0].replace(/[0-9]+/g, '').trim();
-        if (disc.length > 45) disc = disc.slice(0, 45).trim();
-      }
+      // 2. Identifica se é NOTA ou FALTA (por atributo, classe, placeholder, title OU posição na linha)
+      const meta = [
+        el.getAttribute('placeholder'),
+        el.getAttribute('name'),
+        el.getAttribute('id'),
+        el.getAttribute('data-field'),
+        el.getAttribute('aria-label'),
+        el.getAttribute('title'),
+        el.className
+      ].filter(Boolean).join(' ').toLowerCase();
 
-      // Descobre se é NOTA (1º campo da linha) ou FALTA (2º campo da linha)
       const inputsLinha = container ? Array.from(container.querySelectorAll('input, select')) : [];
       const pos = inputsLinha.indexOf(el);
-      const ehFalta = (pos === 1) || (el.placeholder || '').toLowerCase().includes('falta') || (el.name || '').toLowerCase().includes('falta');
-      const ehAC = (pos === 2);
 
-      if (ehAC) return; // Ignora coluna AC se não quiser no relatório
+      const ehAC = meta.includes('ac') && !meta.includes('falta') && !meta.includes('nota') || (inputsLinha.length >= 3 && pos === 2);
+      if (ehAC) return;
+
+      const ehFalta = meta.includes('falta') || (inputsLinha.length >= 2 && pos === 1);
 
       const valorNovo = String(el.value || '').trim();
       const valorAntigo = valoresOriginaisEdicao.has(el) ? valoresOriginaisEdicao.get(el) : '';
       if (valorAntigo === valorNovo) return;
 
+      const prefixoDisc = disc ? `${disc} ` : '';
       const desc = ehFalta
-        ? `${disc} (compensar ${valorNovo} falta${Number(valorNovo) === 1 ? '' : 's'})`
-        : `${disc} (alterar nota ${valorAntigo} para ${valorNovo})`;
+        ? `${prefixoDisc}(compensar ${valorNovo} falta${Number(valorNovo) === 1 ? '' : 's'})`
+        : `${prefixoDisc}(alterar nota ${valorAntigo} para ${valorNovo})`;
 
       alteracoesPendentes.push({ tipo: ehFalta ? 'falta' : 'nota', texto: desc });
       valoresOriginaisEdicao.set(el, valorNovo);
@@ -2735,6 +2747,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
 </body>
 </html>
+
 
 
 
