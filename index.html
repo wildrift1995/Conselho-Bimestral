@@ -355,7 +355,7 @@
           </button>
 
           <!-- Botão Exclusivo da Coordenação: Anotações de Alterações -->
-          <button id="toggleAnotacoesCoordBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg shadow-sm transition" title="Registrar anotações rápidas de alterações de notas/faltas durante o conselho">
+          <button id="toggleAnotacoesCoordBtn" type="button" style="display:none !important" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg shadow-sm transition" title="Registrar anotações rápidas de alterações de notas/faltas durante o conselho">
             <span>📝</span> Anotações de Alterações
           </button>
 
@@ -672,6 +672,9 @@
 
     const ACESSOS_SALAS = {
       "coordenação": TODAS_AS_SALAS_IDS,
+      "diretor": TODAS_AS_SALAS_IDS,
+      "vice diretor": TODAS_AS_SALAS_IDS,
+      "vicediretor": TODAS_AS_SALAS_IDS,
       "Adriana": ["6º B", "7º A", "8º A", "8º B", "8º C", "9º A", "9º B", "1º A", "1º B", "2º A"],
       "Alexandre": ["6º A", "6º B", "6º C", "7º A", "7º B", "8º A", "8º B", "8º C", "1º A", "1º B", "2º A"],
       "André": ["6º A", "6º B", "6º C", "7º A", "7º B", "8º A", "8º B", "8º C", "1º B", "2º A"],
@@ -704,7 +707,7 @@
     let isMapaoGeralStep = false;
 
     function isCoordenacao() {
-      return currentLoggedUser === 'coordenação';
+      return ['coordenação', 'diretor', 'vice diretor', 'vicediretor'].includes(currentLoggedUser);
     }
 
     // Persistência local de backup caso Supabase não esteja configurado
@@ -854,7 +857,7 @@
         const supabaseStatusBadge = document.getElementById('supabaseStatusBadge');
 
         if (isCoord) {
-          roleBadge.textContent = 'Coordenação • Acesso Total + Edição (13 Salas)';
+          const labelPerfil = currentLoggedUser === 'diretor' ? 'Direção' : (currentLoggedUser.includes('vice') ? 'Vice-Direção' : 'Coordenação'); roleBadge.textContent = labelPerfil + ' • Acesso Total + Edição (13 Salas)';
           roleBadge.className = 'px-2.5 py-0.5 text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 rounded-md';
           subtitle.textContent = 'Visualização, importação e edição completa das 13 turmas da E.E. José Theodoro de Moraes';
           exportHtmlBtn.classList.remove('hidden');
@@ -2429,8 +2432,48 @@
   })();
 </script>
 <!-- ==================== FIM GERENCIADOR DE FOTOS ==================== -->
+
+<!-- ==================== RELATORIO ALTERACOES ==================== -->
+<div id="printAlteracoesSalas" class="hidden print:block p-6 mt-6 border-t-2 border-slate-300">
+  <h2 class="text-lg font-bold text-slate-900 mb-3">📝 Registro de Alterações / Anotações das Salas</h2>
+  <div id="printAlteracoesSalasList" class="space-y-3 text-sm text-slate-700"></div>
+</div>
+<script>
+  (function() {
+    window.atualizarSecaoAlteracoesRelatorio = function() {
+      const container = document.getElementById('printAlteracoesSalas');
+      const list = document.getElementById('printAlteracoesSalasList');
+      if (!container || !list) return;
+
+      const itens = [];
+      if (typeof turmas !== 'undefined' && Array.isArray(turmas)) {
+        turmas.forEach(t => {
+          const texto = (t.anotacoes || '').trim();
+          if (texto) {
+            itens.push({ sala: (t.nome || t.id || 'Turma'), texto });
+          }
+        });
+      }
+
+      if (!itens.length) {
+        list.innerHTML = '<p class="text-slate-500 italic">Nenhuma alteração registrada nas salas.</p>';
+      } else {
+        list.innerHTML = itens.map(it =>
+          `<div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+            <strong class="text-slate-900">${it.sala}:</strong>
+            <div class="whitespace-pre-line mt-1">${it.texto}</div>
+          </div>`
+        ).join('');
+      }
+    };
+
+    window.addEventListener('beforeprint', window.atualizarSecaoAlteracoesRelatorio);
+  })();
+</script>
+<!-- ==================== FIM RELATORIO ALTERACOES ==================== -->
 </body>
 </html>
+
 
 
 
