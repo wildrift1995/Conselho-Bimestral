@@ -2604,17 +2604,47 @@
         : '<p class="text-slate-500 italic">Nenhuma alteração registrada nas salas até o momento.</p>';
     };
 
-    // Intercepta o clique em "Alterar Notas / Faltas" -> salvar alteração (se houver botão de salvar)
+    // Guarda temporariamente os campos modificados na tela de edição de notas/faltas
+    let alteracoesPendentes = [];
+
+    document.addEventListener('change', function(ev) {
+      const el = ev.target;
+      if (!el || !['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)) return;
+      if (['studentPhotoInput', 'pmBatchInput', 'pmClassSelect', 'studentSelect', 'alunosDestaqueInput', 'alunosIndisciplinaInput', 'perfilSalaInput'].includes(el.id)) return;
+
+      // Só captura se estivermos dentro da visualização de um estudante
+      const nomeEst = (document.getElementById('tabStudentName')?.textContent || '').trim();
+      if (!nomeEst || nomeEst.startsWith('Fechamento') || nomeEst === 'Nº 01 — Estudante') return;
+
+      // Tenta descobrir o nome da disciplina na mesma linha (tr ou div)
+      const linha = el.closest('tr') || el.closest('.grid') || el.parentElement?.parentElement;
+      const primeiraCelula = linha ? (linha.querySelector('td, .font-semibold, .font-bold')?.textContent || '').trim() : '';
+      const disc = (primeiraCelula && primeiraCelula.length < 50) ? primeiraCelula : '';
+      const valor = el.value;
+      const placeholder = (el.placeholder || el.getAttribute('aria-label') || '').toLowerCase();
+      const tipo = placeholder.includes('falta') ? 'Falta' : (placeholder.includes('ac') ? 'AC' : 'Nota/Falta');
+
+      const desc = disc ? `${disc} (${tipo}: ${valor})` : `${tipo} alterado(a) para ${valor}`;
+      alteracoesPendentes.push(desc);
+    }, true);
+
+    // Grava no histórico assim que qualquer botão "Salvar" for clicado
     document.addEventListener('click', function(ev) {
       const btn = ev.target.closest('button');
       if (!btn) return;
       const txt = (btn.textContent || '').trim().toLowerCase();
-      if (txt.includes('salvar') && (txt.includes('nota') || txt.includes('falta') || txt.includes('altera'))) {
-        const nomeEst = (document.getElementById('tabStudentName')?.textContent || '').trim();
-        const nomeTurma = (typeof currentTurma !== 'undefined' && currentTurma) ? (currentTurma.nome || currentTurma.id || '') : '';
-        if (nomeEst && nomeEst !== 'Nº 01 — Estudante') {
-          window.registrarAlteracaoAutomatica(nomeTurma, nomeEst, 'Nota/falta atualizada durante o conselho');
-        }
+      if (!txt.includes('salvar')) return;
+
+      const nomeEst = (document.getElementById('tabStudentName')?.textContent || '').trim();
+      const nomeTurma = (typeof currentTurma !== 'undefined' && currentTurma) ? (currentTurma.nome || currentTurma.id || '') : '';
+      if (!nomeEst || nomeEst.startsWith('Fechamento') || nomeEst === 'Nº 01 — Estudante') return;
+
+      if (alteracoesPendentes.length > 0) {
+        const resumo = Array.from(new Set(alteracoesPendentes)).join(', ');
+        window.registrarAlteracaoAutomatica(nomeTurma, nomeEst, resumo);
+        alteracoesPendentes = [];
+      } else {
+        window.registrarAlteracaoAutomatica(nomeTurma, nomeEst, 'Nota/falta alterada durante o conselho');
       }
     }, true);
 
@@ -2624,6 +2654,7 @@
 <!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
 </body>
 </html>
+
 
 
 
