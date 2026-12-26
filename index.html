@@ -1815,6 +1815,29 @@
                 <div class="box-title">🏫 Perfil da Sala</div>
                 <div class="box-content">${perfilTxt}</div>
               </div>
+                <div class="box" style="grid-column: 1 / -1; background: #fffbeb; border: 1px solid #fcd34d; margin-top: 8px;">
+                  <div class="box-title" style="color: #92400e;">📝 Alterações Realizadas no Conselho</div>
+                  <div class="box-content" style="white-space: pre-line;">${
+                    (() => {
+                      const partes = [];
+                      if (typeof turma !== 'undefined' && turma && turma.anotacoes && turma.anotacoes.trim()) {
+                        partes.push(turma.anotacoes.trim());
+                      }
+                      try {
+                        const hist = JSON.parse(localStorage.getItem('historico_alteracoes_conselho') || '[]');
+                        const nomeSala = (typeof turma !== 'undefined' && turma) ? (turma.nome || turma.id || '').toLowerCase() : '';
+                        const idSala = (typeof turma !== 'undefined' && turma) ? (turma.id || '').toLowerCase() : '';
+                        hist.forEach(h => {
+                          const tHist = String(h.turma || '').toLowerCase();
+                          if (tHist && (tHist === nomeSala || tHist === idSala || (idSala && tHist.includes(idSala)) || (nomeSala && nomeSala.includes(tHist)))) {
+                            partes.push('• ' + h.estudante + ': ' + h.detalhe + ' (' + h.data + ')');
+                          }
+                        });
+                      } catch (e) {}
+                      return partes.length ? partes.join('\n') : '<em>Nenhuma alteração registrada para esta sala.</em>';
+                    })()
+                  }</div>
+                </div>
             </div>
           </div>
         `;
@@ -1924,7 +1947,7 @@
     }
     .box-verde { background: #f0fdf4; border-color: #bbf7d0; }
     .box-vermelho { background: #fff1f2; border-color: #fecdd3; }
-    .box-azul { background: #f0f9ff; border-color: #bae6fd; }
+    .turma-card:nth-of-type(2n), .sala-card:nth-of-type(2n), .card:nth-of-type(2n) { page-break-after: always !important; break-after: page !important; } .box-azul { background: #f0f9ff; border-color: #bae6fd; }
     .box-title { font-weight: 700; margin-bottom: 6px; font-size: 12.5px; color: #0f172a; }
     .box-content { line-height: 1.45; color: #334155; }
     .assinaturas {
@@ -2601,6 +2624,7 @@
 <!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
 </body>
 </html>
+
 
 
 
