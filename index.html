@@ -145,6 +145,14 @@
       .no-print { display: none !important; }
     }
   </style>
+<style id="hideAnotacoesStyle">
+  #toggleAnotacoesCoordBtn,
+  #anotacoesCoordModal {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
 </head>
 <body class="min-h-screen text-slate-800">
 
@@ -1925,6 +1933,14 @@
       .container { margin: 0; padding: 0; box-shadow: none; max-width: 100%; }
     }
   </style>
+<style id="hideAnotacoesStyle">
+  #toggleAnotacoesCoordBtn,
+  #anotacoesCoordModal {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
 </head>
 <body>
   <div class="toolbar">
@@ -2471,8 +2487,91 @@
   })();
 </script>
 <!-- ==================== FIM RELATORIO ALTERACOES ==================== -->
+
+<!-- ==================== LOG AUTOMATICO RELATORIO ==================== -->
+<script>
+  (function() {
+    // Salva automaticamente uma alteração no histórico local + exibe no relatório final
+    window.registrarAlteracaoAutomatica = function(turma, estudante, detalhe) {
+      try {
+        const chave = 'historico_alteracoes_conselho';
+        const lista = JSON.parse(localStorage.getItem(chave) || '[]');
+        lista.push({
+          data: new Date().toLocaleString('pt-BR'),
+          turma: turma || 'Turma não identificada',
+          estudante: estudante || 'Estudante não identificado',
+          detalhe: detalhe || 'Nota/falta alterada'
+        });
+        localStorage.setItem(chave, JSON.stringify(lista));
+      } catch (e) {
+        console.error('Erro ao registrar alteração:', e);
+      }
+    };
+
+    // Atualiza a seção do relatório PDF combinando anotações antigas + alterações automáticas
+    window.atualizarSecaoAlteracoesRelatorio = function() {
+      let container = document.getElementById('printAlteracoesSalas');
+      let list = document.getElementById('printAlteracoesSalasList');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'printAlteracoesSalas';
+        container.className = 'hidden print:block p-6 mt-6 border-t-2 border-slate-300';
+        container.innerHTML = '<h2 class="text-lg font-bold text-slate-900 mb-3">📝 Registro de Alterações das Salas (Conselho)</h2><div id="printAlteracoesSalasList" class="space-y-2 text-sm text-slate-700"></div>';
+        document.body.appendChild(container);
+        list = document.getElementById('printAlteracoesSalasList');
+      }
+      if (!list) return;
+
+      const blocos = [];
+
+      // 1) Alterações automáticas salvas durante o conselho
+      const historico = JSON.parse(localStorage.getItem('historico_alteracoes_conselho') || '[]');
+      historico.forEach(h => {
+        blocos.push(`<div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg">
+          <strong>${h.turma}</strong> — <span>${h.estudante}</span>: ${h.detalhe}
+          <span class="text-xs text-slate-500 ml-2">(${h.data})</span>
+        </div>`);
+      });
+
+      // 2) Anotações antigas já salvas em turmas (se existirem)
+      if (typeof turmas !== 'undefined' && Array.isArray(turmas)) {
+        turmas.forEach(t => {
+          const texto = (t.anotacoes || '').trim();
+          if (texto) {
+            blocos.push(`<div class="p-2.5 bg-amber-50 border border-amber-200 rounded-lg">
+              <strong>${t.nome || t.id || 'Turma'}:</strong>
+              <div class="whitespace-pre-line mt-1">${texto}</div>
+            </div>`);
+          }
+        });
+      }
+
+      list.innerHTML = blocos.length
+        ? blocos.join('')
+        : '<p class="text-slate-500 italic">Nenhuma alteração registrada nas salas até o momento.</p>';
+    };
+
+    // Intercepta o clique em "Alterar Notas / Faltas" -> salvar alteração (se houver botão de salvar)
+    document.addEventListener('click', function(ev) {
+      const btn = ev.target.closest('button');
+      if (!btn) return;
+      const txt = (btn.textContent || '').trim().toLowerCase();
+      if (txt.includes('salvar') && (txt.includes('nota') || txt.includes('falta') || txt.includes('altera'))) {
+        const nomeEst = (document.getElementById('tabStudentName')?.textContent || '').trim();
+        const nomeTurma = (typeof currentTurma !== 'undefined' && currentTurma) ? (currentTurma.nome || currentTurma.id || '') : '';
+        if (nomeEst && nomeEst !== 'Nº 01 — Estudante') {
+          window.registrarAlteracaoAutomatica(nomeTurma, nomeEst, 'Nota/falta atualizada durante o conselho');
+        }
+      }
+    }, true);
+
+    window.addEventListener('beforeprint', window.atualizarSecaoAlteracoesRelatorio);
+  })();
+</script>
+<!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
 </body>
 </html>
+
 
 
 
