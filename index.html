@@ -2068,6 +2068,43 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       setTimeout(function() { window.print(); }, 350);
     };
   <\/script>
+<script>
+  (function() {
+    function adicionarBotaoLimpar() {
+      if (document.getElementById('btnLimparHistoricoConselho')) return;
+
+      const botoes = Array.from(document.querySelectorAll('button'));
+      const btnPdf = botoes.find(b => (b.textContent || '').includes('Exportar Relatório'));
+      if (!btnPdf || !btnPdf.parentElement) return;
+
+      const btnLimpar = document.createElement('button');
+      btnLimpar.id = 'btnLimparHistoricoConselho';
+      btnLimpar.type = 'button';
+      btnLimpar.innerHTML = '🗑️ Limpar Alterações';
+      btnLimpar.style.cssText = 'margin-left: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; cursor: pointer;';
+      btnLimpar.onmouseover = () => { btnLimpar.style.background = '#fee2e2'; };
+      btnLimpar.onmouseout = () => { btnLimpar.style.background = '#fef2f2'; };
+
+      btnLimpar.addEventListener('click', function() {
+        const qtd = JSON.parse(localStorage.getItem('historico_alteracoes_conselho') || '[]').length;
+        if (qtd === 0) {
+          alert('Não há alterações registradas para limpar.');
+          return;
+        }
+        if (confirm(`Deseja realmente apagar as ${qtd} alterações registradas no relatório?`)) {
+          localStorage.removeItem('historico_alteracoes_conselho');
+          alert('Histórico de alterações limpo com sucesso!');
+        }
+      });
+
+      btnPdf.parentElement.insertBefore(btnLimpar, btnPdf.nextSibling);
+    }
+
+    document.addEventListener('DOMContentLoaded', adicionarBotaoLimpar);
+    const obs = new MutationObserver(adicionarBotaoLimpar);
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  })();
+</script>
 </body>
 </html>`);
       printWin.document.close();
@@ -2738,8 +2775,46 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
   })();
 </script>
 <!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
+<script>
+  (function() {
+    function adicionarBotaoLimpar() {
+      if (document.getElementById('btnLimparHistoricoConselho')) return;
+
+      const botoes = Array.from(document.querySelectorAll('button'));
+      const btnPdf = botoes.find(b => (b.textContent || '').includes('Exportar Relatório'));
+      if (!btnPdf || !btnPdf.parentElement) return;
+
+      const btnLimpar = document.createElement('button');
+      btnLimpar.id = 'btnLimparHistoricoConselho';
+      btnLimpar.type = 'button';
+      btnLimpar.innerHTML = '🗑️ Limpar Alterações';
+      btnLimpar.style.cssText = 'margin-left: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; cursor: pointer;';
+      btnLimpar.onmouseover = () => { btnLimpar.style.background = '#fee2e2'; };
+      btnLimpar.onmouseout = () => { btnLimpar.style.background = '#fef2f2'; };
+
+      btnLimpar.addEventListener('click', function() {
+        const qtd = JSON.parse(localStorage.getItem('historico_alteracoes_conselho') || '[]').length;
+        if (qtd === 0) {
+          alert('Não há alterações registradas para limpar.');
+          return;
+        }
+        if (confirm(`Deseja realmente apagar as ${qtd} alterações registradas no relatório?`)) {
+          localStorage.removeItem('historico_alteracoes_conselho');
+          alert('Histórico de alterações limpo com sucesso!');
+        }
+      });
+
+      btnPdf.parentElement.insertBefore(btnLimpar, btnPdf.nextSibling);
+    }
+
+    document.addEventListener('DOMContentLoaded', adicionarBotaoLimpar);
+    const obs = new MutationObserver(adicionarBotaoLimpar);
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  })();
+</script>
 </body>
 </html>
+
 
 
 
