@@ -2172,6 +2172,20 @@
 <script>
   (function() {
     let pmTurmasCache = [];
+    function obterNomeRealDaSala(row, idx) {
+      const payload = row.dados || row.data || {};
+      const candidatos = [
+        row.turma, row.nome_turma, row.serie, row.nome_sala, row.label, row.titulo, row.title, row.name, row.sala, row.class_name, row.slug,
+        payload.turma, payload.nome_turma, payload.serie, payload.nome_sala, payload.label, payload.titulo, payload.title, payload.name, payload.sala, payload.class_name, payload.turmaNome,
+        row.id
+      ];
+      for (const c of candidatos) {
+        if (typeof c === 'string' && c.trim() !== '') {
+          return c.trim();
+        }
+      }
+      return 'Sala ' + (idx + 1);
+    }
     let pmAlunosAtuais = [];
 
     function normalizarTexto(str) {
@@ -2254,8 +2268,9 @@
           return;
         }
 
+        pmTurmasCache.sort((a, b) => obterNomeRealDaSala(a, 0).localeCompare(obterNomeRealDaSala(b, 0), 'pt-BR', { numeric: true }));
         pmTurmasCache.forEach((row, idx) => {
-          const nomeSala = row.turma || row.nome_turma || row.name || row.sala || row.id || ('Sala ' + (idx + 1));
+          const nomeSala = obterNomeRealDaSala(row, idx);
           const opt = document.createElement('option');
           opt.value = String(idx);
           opt.textContent = nomeSala;
@@ -2281,7 +2296,7 @@
         return;
       }
 
-      const nomeSala = row.turma || row.nome_turma || row.name || row.sala || row.id || 'geral';
+      const nomeSala = obterNomeRealDaSala(row, idx);
       const payload = row.dados || row.data || row.students || row.alunos || row;
       const listaBruta = Array.isArray(payload) ? payload : (payload.students || payload.alunos || []);
 
@@ -2416,6 +2431,7 @@
 <!-- ==================== FIM GERENCIADOR DE FOTOS ==================== -->
 </body>
 </html>
+
 
 
 
