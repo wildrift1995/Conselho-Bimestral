@@ -1845,7 +1845,11 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
                         const idSala = (typeof turma !== 'undefined' && turma) ? (turma.id || '').toLowerCase() : '';
                         hist.forEach(h => {
                           const tHist = String(h.turma || '').toLowerCase();
-                          if (tHist && (tHist === nomeSala || tHist === idSala || (idSala && tHist.includes(idSala)) || (nomeSala && nomeSala.includes(tHist)))) {
+                          const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\bano\b/g, '').replace(/[^a-z0-9]/g, '');
+                          const nHist = norm(h.turma);
+                          const nNome = norm(nomeSala);
+                          const nId = norm(idSala);
+                          if (!nHist || nHist === nNome || nHist === nId || (nId && nHist.includes(nId)) || (nNome && nNome.includes(nHist))) {
                             partes.push('• ' + h.estudante + ': ' + h.detalhe + ' (' + h.data + ')');
                           }
                         });
@@ -2670,6 +2674,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
 </body>
 </html>
+
 
 
 
