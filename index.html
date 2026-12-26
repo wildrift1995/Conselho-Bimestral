@@ -1381,7 +1381,23 @@
       renderStudent(currentStudentIndex);
 
       if (res.ok) {
-        alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
+        try {
+  const _chaveLog = 'historico_alteracoes_conselho';
+  const _listaLog = JSON.parse(localStorage.getItem(_chaveLog) || '[]');
+  const _turmaLog = (typeof currentTurma !== 'undefined' && currentTurma) ? (currentTurma.nome || currentTurma.id || '') : '';
+  const _estLog = (document.getElementById('tabStudentName')?.textContent || '').trim();
+  _listaLog.push({
+    data: new Date().toLocaleString('pt-BR'),
+    turma: _turmaLog,
+    estudante: _estLog || 'Estudante',
+    detalhe: (typeof alteracoesPendentes !== 'undefined' && alteracoesPendentes.length > 0)
+      ? Array.from(new Set(alteracoesPendentes)).join(', ')
+      : 'Notas e/ou faltas atualizadas'
+  });
+  localStorage.setItem(_chaveLog, JSON.stringify(_listaLog));
+  if (typeof alteracoesPendentes !== 'undefined') alteracoesPendentes = [];
+} catch (_e) { console.error('Erro ao gravar log:', _e); }
+alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       } else {
         alert(`⚠️ Alteração salva localmente no navegador, mas houve aviso no Supabase: ${res.message}`);
       }
@@ -2654,6 +2670,7 @@
 <!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
 </body>
 </html>
+
 
 
 
