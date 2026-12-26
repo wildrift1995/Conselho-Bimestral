@@ -153,6 +153,21 @@
     pointer-events: none !important;
   }
 </style>
+<style id="pdf2PorFolhaStyle">
+  @media print {
+    .turma-card:nth-of-type(2n),
+    .sala-card:nth-of-type(2n),
+    .report-card:nth-of-type(2n),
+    .card:nth-of-type(2n) {
+      page-break-after: always !important;
+      break-after: page !important;
+    }
+    .turma-card, .sala-card, .report-card, .card {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+  }
+</style>
 </head>
 <body class="min-h-screen text-slate-800">
 
@@ -1941,6 +1956,21 @@
     pointer-events: none !important;
   }
 </style>
+<style id="pdf2PorFolhaStyle">
+  @media print {
+    .turma-card:nth-of-type(2n),
+    .sala-card:nth-of-type(2n),
+    .report-card:nth-of-type(2n),
+    .card:nth-of-type(2n) {
+      page-break-after: always !important;
+      break-after: page !important;
+    }
+    .turma-card, .sala-card, .report-card, .card {
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+  }
+</style>
 </head>
 <body>
   <div class="toolbar">
@@ -2571,6 +2601,7 @@
 <!-- ==================== FIM LOG AUTOMATICO RELATORIO ==================== -->
 </body>
 </html>
+
 
 
 
