@@ -2587,7 +2587,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       const client = getClient();
       pmAlunosAtuais.forEach((al, i) => {
         const chave = window.obterChaveFotoEstudante(al.nome);
-        const urlBase = client.storage.from('fotos-estudantes').getPublicUrl(chave).data.publicUrl;
+        const urlBase = client.storage.from('fotos-estudantes').getPublicUrl(chave).data.publicUrl; const fotoSalvaLocal = localStorage.getItem('foto_estudante_' + chave);
         const imgId = 'pmImg_' + i;
         const ts = Date.now();
 
@@ -2599,7 +2599,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
               data-base="${urlBase}"
               data-exts="jpg,png,jpeg,webp"
               data-idx="0"
-              src="${urlBase}.jpg?t=${ts}"
+              src="${fotoSalvaLocal ? (fotoSalvaLocal + (fotoSalvaLocal.indexOf('?') === -1 ? '?t=' + ts : '')) : (urlBase + '.jpg?t=' + ts)}"
               onerror="var i=parseInt(this.dataset.idx||'0',10)+1; var exts=(this.dataset.exts||'').split(','); if(i<exts.length){this.dataset.idx=i; this.src=this.dataset.base+'.'+exts[i]+'?t=${ts}';}else{this.style.display='none'; this.nextElementSibling.style.display='block';}"
               class="w-full h-full object-cover" />
             <span style="display:none" class="text-slate-400 text-lg">👤</span>
@@ -3150,6 +3150,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 </body>
 </html>
+
 
 
 
