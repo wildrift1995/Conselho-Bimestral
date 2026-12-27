@@ -3346,14 +3346,11 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <!-- INICIO_MENU_COMPACTO -->
 <script>
   (function () {
-    // TROQUE "1234" PELA SUA SENHA:
-    var SENHA_FERRAMENTAS = "1234";
+    var SENHA_FERRAMENTAS = "300820Casa@";
 
     function montarMenu() {
-      // Se já existir o botão com senha, não duplica
       if (document.getElementById('btnMenuFerramentasV2')) return;
 
-      // Remove botão antigo caso exista
       var antigo = document.getElementById('menuFerramentasWrapper');
       if (antigo) antigo.remove();
 
@@ -3391,7 +3388,6 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       btn.id = 'btnMenuFerramentasV2';
       btn.type = 'button';
       btn.className = 'inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg shadow-sm transition cursor-pointer';
-      // O cadeado 🔒 confirma que a versão com senha carregou!
       btn.innerHTML = '🔒 Ferramentas <span style="font-size:10px;">▼</span>';
 
       var menu = document.createElement('div');
@@ -3410,13 +3406,11 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         e.preventDefault();
         e.stopPropagation();
 
-        // Se já estiver aberto, fecha
         if (!menu.classList.contains('hidden')) {
           menu.classList.add('hidden');
           return;
         }
 
-        // Pede a senha toda vez que for abrir
         var digitada = prompt('Digite a senha para acessar as Ferramentas:');
         if (digitada === null) return;
         if (digitada !== SENHA_FERRAMENTAS) {
