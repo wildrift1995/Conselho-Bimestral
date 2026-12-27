@@ -3014,20 +3014,33 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 <style id="estiloFotoAoLadoNome">
   #studentPhotoInline {
-    width: 100px;
-    height: 100px;
-    border-radius: 16px;
+    width: 128px;
+    height: 128px;
+    border-radius: 18px;
     object-fit: cover;
     border: 3px solid #ea6a1f;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.14);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.16);
     background: #f1f5f9;
     flex-shrink: 0;
   }
+  #tabStudentName {
+    font-size: 2.25rem !important;
+    line-height: 1.15 !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+  }
+  /* Esconde a faixa antiga à esquerda para a foto ir mais para o canto */
+  .topo-info-estudante-oculta {
+    display: none !important;
+  }
   @media (max-width: 640px) {
     #studentPhotoInline {
-      width: 72px;
-      height: 72px;
-      border-radius: 12px;
+      width: 88px;
+      height: 88px;
+      border-radius: 14px;
+    }
+    #tabStudentName {
+      font-size: 1.5rem !important;
     }
   }
 </style>
@@ -3036,13 +3049,15 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     var ultimoNomeCarregado = '';
     var fotoValidaParaNome = '';
 
-    function garantirImgGrande() {
+    function ajustarLayoutTopo() {
       var existingImg = document.getElementById('studentPhotoInline');
       var coordBar = document.getElementById('coordEditBar');
       if (!coordBar) return null;
 
       var cardContainer = coordBar.parentElement;
       if (!cardContainer) return null;
+
+      var wrapper = cardContainer.parentElement || cardContainer;
 
       if (!existingImg) {
         existingImg = document.createElement('img');
@@ -3051,23 +3066,37 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         existingImg.style.display = 'none';
       }
 
-      var wrapper = cardContainer.parentElement || cardContainer;
-      if (existingImg.parentElement !== wrapper) {
+      // Garante a foto no canto esquerdo do bloco central, bem próxima ao botão "Estudante Anterior"
+      if (wrapper) {
         wrapper.style.display = 'flex';
         wrapper.style.alignItems = 'center';
-        wrapper.style.justifyContent = 'center';
-        wrapper.style.gap = '18px';
-        wrapper.insertBefore(existingImg, cardContainer);
+        wrapper.style.justifyContent = 'flex-start';
+        wrapper.style.gap = '24px';
+        wrapper.style.width = '100%';
+
+        // Esconde o bloco amarelo (Chamada Nº / Série / Estudante Ativo / Faltas)
+        Array.from(wrapper.children).forEach(function (child) {
+          if (child === existingImg || child === cardContainer) return;
+          var txt = (child.textContent || '');
+          if (txt.indexOf('Chamada N') !== -1 || txt.indexOf('Total de Faltas') !== -1 || txt.indexOf('Frequência Geral') !== -1) {
+            child.classList.add('topo-info-estudante-oculta');
+          }
+        });
+
+        wrapper.insertBefore(existingImg, wrapper.firstChild);
       }
+
+      // Alinha o nome do estudante à esquerda, logo ao lado da foto
+      cardContainer.style.textAlign = 'left';
+      cardContainer.style.flex = '1';
       return existingImg;
     }
 
     var originalAtualizar = window.atualizarFotoEstudanteUI;
     window.atualizarFotoEstudanteUI = function (url) {
       var nomeAtual = (document.getElementById('tabStudentName')?.textContent || '').trim();
-      var img = garantirImgGrande();
+      var img = ajustarLayoutTopo();
 
-      // Impede que um erro atrasado apague uma foto já carregada para este mesmo aluno
       if (!url && fotoValidaParaNome && fotoValidaParaNome === nomeAtual) {
         return;
       }
@@ -3107,28 +3136,8 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       }
     }
 
-    function abrirModalGerenciadorFotos() {
-      if (typeof window.abrirGerenciadorFotos === 'function') { window.abrirGerenciadorFotos(); return; }
-      if (typeof window.openPhotoManager === 'function') { window.openPhotoManager(); return; }
-      if (typeof window.pmAbrirModal === 'function') { window.pmAbrirModal(); return; }
-      if (typeof window.pmRenderizar === 'function') { window.pmRenderizar(); }
-
-      var modal = document.getElementById('photosManagerModal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.style.display = 'flex';
-        return;
-      }
-    }
-
-    function garantirBotaoGerenciadorFotos() {
-      var extra = document.getElementById('btnAbrirGerenciadorFotos');
-      if (extra) extra.remove();
-    }
-
     function iniciar() {
-      garantirImgGrande();
-      garantirBotaoGerenciadorFotos();
+      ajustarLayoutTopo();
       verificarTrocaDeAluno();
 
       var tabName = document.getElementById('tabStudentName');
@@ -3136,7 +3145,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         new MutationObserver(verificarTrocaDeAluno).observe(tabName, { childList: true, characterData: true, subtree: true });
       }
       setInterval(function () {
-        garantirBotaoGerenciadorFotos();
+        ajustarLayoutTopo();
         verificarTrocaDeAluno();
       }, 600);
     }
@@ -3150,6 +3159,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 </body>
 </html>
+
 
 
 
