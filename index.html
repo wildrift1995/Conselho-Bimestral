@@ -3149,7 +3149,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <script>
   (function () {
     function getClientCM() {
-      return window.supabaseClient || window._supabase || (typeof getClient === 'function' ? getClient() : null);
+      if (typeof window.obterClienteSupabaseFoto === 'function') return window.obterClienteSupabaseFoto(); if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient; if (window.supabaseClient) return window.supabaseClient; if (typeof getClient === 'function') return getClient(); return null;
     }
 
     function setCMStatus(msg, isError) {
@@ -3328,6 +3328,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <!-- FIM_GERENCIADOR_SALAS -->
 </body>
 </html>
+
 
 
 
