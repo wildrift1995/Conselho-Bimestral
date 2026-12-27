@@ -2530,9 +2530,9 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
           return;
         }
 
-        pmTurmasCache.sort((a, b) => obterNomeRealDaSala(a, 0).localeCompare(obterNomeRealDaSala(b, 0), 'pt-BR', { numeric: true }));
+        pmTurmasCache.sort((a, b) => String(a.turma_id || a.turma_nome || '').localeCompare(String(b.turma_id || b.turma_nome || ''), 'pt-BR', { numeric: true }));
         pmTurmasCache.forEach((row, idx) => {
-          const nomeSala = obterNomeRealDaSala(row, idx);
+          const nomeSala = row.turma_id || row.turma_nome || ('Sala ' + (idx + 1));
           const opt = document.createElement('option');
           opt.value = String(idx);
           opt.textContent = nomeSala;
@@ -2558,7 +2558,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         return;
       }
 
-      const nomeSala = obterNomeRealDaSala(row, idx);
+      const nomeSala = row.turma_id || row.turma_nome || ('Sala ' + (idx + 1));
       const payload = row.dados || row.data || row.students || row.alunos || row;
       const listaBruta = Array.isArray(payload) ? payload : (payload.students || payload.alunos || []);
 
@@ -2997,6 +2997,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 </body>
 </html>
+
 
 
 
