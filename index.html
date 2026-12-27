@@ -3348,8 +3348,16 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
   (function () {
     var SENHA_FERRAMENTAS = "300820Casa@";
 
+    function normalizar(txt) {
+      return (txt || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+    }
+
     function ehProfessor() {
-      var textoPagina = (document.body ? document.body.innerText : '').toLowerCase();
+      var textoPagina = normalizar(document.body ? document.body.innerText : '');
       return (
         textoPagina.includes('consulta somente leitura') ||
         textoPagina.includes('prof.') ||
@@ -3358,7 +3366,8 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     }
 
     function protegerLimpar(el) {
-      if ((el.textContent || '').includes('Limpar Alterações') && !el.dataset.protegido) {
+      var txt = normalizar(el.textContent);
+      if (txt.includes('limpar') && txt.includes('altera') && !el.dataset.protegido) {
         el.dataset.protegido = 'true';
         el.addEventListener('click', function (e) {
           var confirmar = confirm('ATENÇÃO: Tem certeza que deseja LIMPAR TODAS AS ALTERAÇÕES?');
@@ -3370,45 +3379,43 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       }
     }
 
-    function montarMenu() {
-      // 'Exportar Relatório (PDF)' NÃO está aqui, então fica sempre fora do menu
-      var alvos = [
-        'Limpar Alterações',
-        'Gerenciar Salas',
-        'Gerenciar Fotos',
-        'Baixar Portal com Dados Salvos',
-        'Carregar / Atualizar Mapões'
-      ];
+    function ehBotaoAlvo(el) {
+      if (!el || el.id === 'btnMenuFerramentasV8') return false;
+      var txt = normalizar(el.textContent);
+      if (!txt || txt.includes('exportar relatorio') || txt.includes('sair') || txt.includes('ferramentas')) {
+        return false;
+      }
+      return (
+        (txt.includes('limpar') && txt.includes('altera')) ||
+        txt.includes('gerenciar salas') ||
+        txt.includes('gerenciar fotos') ||
+        txt.includes('baixar portal') ||
+        txt.includes('carregar') && txt.includes('mapoes')
+      );
+    }
 
-      // Remove versões antigas do wrapper se existirem
+    function montarMenu() {
+      // Remove versões antigas do wrapper
       [
         'menuFerramentasWrapper',
         'menuFerramentasWrapperV2',
         'menuFerramentasWrapperV3',
         'menuFerramentasWrapperV4',
         'menuFerramentasWrapperV5',
-        'menuFerramentasWrapperV6'
+        'menuFerramentasWrapperV6',
+        'menuFerramentasWrapperV7'
       ].forEach(function (id) {
         var antigo = document.getElementById(id);
         if (antigo) antigo.remove();
       });
 
-      var elementos = Array.from(document.querySelectorAll('button, a, label'));
-      var encontrados = [];
+      var elementos = Array.from(document.querySelectorAll('button, a, label, [role="button"]'));
+      var encontrados = elementos.filter(ehBotaoAlvo);
 
-      alvos.forEach(function (texto) {
-        var el = elementos.find(function (item) {
-          return item.id !== 'btnMenuFerramentasV7' && (item.textContent || '').includes(texto);
-        });
-        if (el && !encontrados.includes(el)) {
-          encontrados.push(el);
-        }
-      });
+      var wrapper = document.getElementById('menuFerramentasWrapperV8');
+      var menu = document.getElementById('menuFerramentasDropdownV8');
 
-      var wrapper = document.getElementById('menuFerramentasWrapperV7');
-      var menu = document.getElementById('menuFerramentasDropdownV7');
-
-      // Se for professor, esconde o menu Ferramentas e todos os 5 botões (incluindo Limpar Alterações)
+      // Se for professor, esconde tudo
       if (ehProfessor()) {
         if (wrapper) wrapper.style.display = 'none';
         encontrados.forEach(function (el) {
@@ -3419,7 +3426,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 
       if (encontrados.length === 0) return;
 
-      // Se o menu já existe, garante que está visível e PUXA qualquer botão que tenha sobrado fora
+      // Se o menu já existe, garante que qualquer botão alvo fora dele seja puxado para dentro
       if (wrapper && menu) {
         wrapper.style.display = 'inline-block';
         encontrados.forEach(function (b) {
@@ -3439,18 +3446,18 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       if (!container) return;
 
       wrapper = document.createElement('div');
-      wrapper.id = 'menuFerramentasWrapperV7';
+      wrapper.id = 'menuFerramentasWrapperV8';
       wrapper.style.position = 'relative';
       wrapper.style.display = 'inline-block';
 
       var btn = document.createElement('button');
-      btn.id = 'btnMenuFerramentasV7';
+      btn.id = 'btnMenuFerramentasV8';
       btn.type = 'button';
       btn.className = 'inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg shadow-sm transition cursor-pointer';
       btn.innerHTML = '🔒 Ferramentas <span style="font-size:10px;">▼</span>';
 
       menu = document.createElement('div');
-      menu.id = 'menuFerramentasDropdownV7';
+      menu.id = 'menuFerramentasDropdownV8';
       menu.className = 'hidden absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-2xl p-2 z-50 flex flex-col gap-1.5';
 
       encontrados.forEach(function (b) {
@@ -3493,7 +3500,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       wrapper.appendChild(menu);
 
       var btnSair = Array.from(container.querySelectorAll('button')).find(function (b) {
-        return (b.textContent || '').trim() === 'Sair';
+        return normalizar(b.textContent) === 'sair';
       });
       if (btnSair) {
         container.insertBefore(wrapper, btnSair);
@@ -3504,21 +3511,10 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 
     document.addEventListener('DOMContentLoaded', montarMenu);
     window.addEventListener('load', montarMenu);
-    setInterval(montarMenu, 500);
+    setInterval(montarMenu, 400);
   })();
 </script>
 <!-- FIM_MENU_COMPACTO -->
-
-
-
-
-
-
-
-
-
-
-
 
 
 
