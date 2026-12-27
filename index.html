@@ -2587,14 +2587,21 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       const client = getClient();
       pmAlunosAtuais.forEach((al, i) => {
         const chave = window.obterChaveFotoEstudante(al.nome);
-        const { data: pub } = client.storage.from('fotos-estudantes').getPublicUrl(chave + '.jpg');
+        const urlBase = client.storage.from('fotos-estudantes').getPublicUrl(chave).data.publicUrl;
         const imgId = 'pmImg_' + i;
+        const ts = Date.now();
 
         const card = document.createElement('div');
         card.className = 'flex items-center gap-3 p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm';
         card.innerHTML = `
           <div class="w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
-            <img id="${imgId}" src="${pub.publicUrl}?t=${Date.now()}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" class="w-full h-full object-cover" />
+            <img id="${imgId}"
+              data-base="${urlBase}"
+              data-exts="jpg,png,jpeg,webp"
+              data-idx="0"
+              src="${urlBase}.jpg?t=${ts}"
+              onerror="var i=parseInt(this.dataset.idx||'0',10)+1; var exts=(this.dataset.exts||'').split(','); if(i<exts.length){this.dataset.idx=i; this.src=this.dataset.base+'.'+exts[i]+'?t=${ts}';}else{this.style.display='none'; this.nextElementSibling.style.display='block';}"
+              class="w-full h-full object-cover" />
             <span style="display:none" class="text-slate-400 text-lg">👤</span>
           </div>
           <div class="min-w-0 flex-1">
@@ -3143,6 +3150,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 </body>
 </html>
+
 
 
 
