@@ -2464,7 +2464,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         .toLowerCase();
     }
 
-    function gerarChaveFoto(turma, nome) {
+    function window.obterChaveFotoEstudante(al.nome) {
       return (String(turma || 'geral') + '_' + String(nome || 'aluno'))
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-zA-Z0-9_-]/g, '_')
@@ -3026,7 +3026,6 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       var coordBar = document.getElementById('coordEditBar');
       if (!coordBar) return null;
 
-      // Encontra o container que envolve o h1 "NOME DO ESTUDANTE" e a barra de editar
       var cardContainer = coordBar.parentElement;
       if (!cardContainer) return null;
 
@@ -3037,7 +3036,6 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         existingImg.style.display = 'none';
       }
 
-      // Garante que a imagem fique na esquerda, dentro do bloco do nome grande
       var wrapper = cardContainer.parentElement || cardContainer;
       if (existingImg.parentElement !== wrapper) {
         wrapper.style.display = 'flex';
@@ -3076,6 +3074,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 </body>
 </html>
+
 
 
 
