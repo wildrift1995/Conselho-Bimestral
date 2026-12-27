@@ -3343,8 +3343,97 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <!-- FIM_GERENCIADOR_SALAS -->
 
 
+<!-- INICIO_MENU_COMPACTO -->
+<script>
+  (function () {
+    function montarMenu() {
+      if (document.getElementById('btnMenuFerramentas')) return;
+
+      var alvos = [
+        'Exportar Relatório',
+        'Limpar Alterações',
+        'Gerenciar Salas',
+        'Gerenciar Fotos',
+        'Baixar Portal com Dados Salvos',
+        'Carregar / Atualizar Mapões'
+      ];
+
+      var elementos = Array.from(document.querySelectorAll('button, a, label'));
+      var encontrados = [];
+
+      alvos.forEach(function (texto) {
+        var el = elementos.find(function (item) {
+          return item.id !== 'btnMenuFerramentas' && (item.textContent || '').includes(texto);
+        });
+        if (el && !encontrados.includes(el)) {
+          encontrados.push(el);
+        }
+      });
+
+      if (encontrados.length < 2) return;
+
+      var container = encontrados[0].parentElement;
+      if (!container) return;
+
+      var wrapper = document.createElement('div');
+      wrapper.id = 'menuFerramentasWrapper';
+      wrapper.style.position = 'relative';
+      wrapper.style.display = 'inline-block';
+
+      var btn = document.createElement('button');
+      btn.id = 'btnMenuFerramentas';
+      btn.type = 'button';
+      btn.className = 'inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg shadow-sm transition cursor-pointer';
+      btn.innerHTML = '⚙️ Ferramentas <span style="font-size:10px;">▼</span>';
+
+      var menu = document.createElement('div');
+      menu.id = 'menuFerramentasDropdown';
+      menu.className = 'hidden absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-2xl p-2 z-50 flex flex-col gap-1.5';
+
+      encontrados.forEach(function (b) {
+        b.style.width = '100%';
+        b.style.justifyContent = 'flex-start';
+        b.style.textAlign = 'left';
+        b.style.display = 'inline-flex';
+        menu.appendChild(b);
+      });
+
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        menu.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!wrapper.contains(e.target)) menu.classList.add('hidden');
+      });
+
+      menu.addEventListener('click', function () {
+        setTimeout(function () { menu.classList.add('hidden'); }, 150);
+      });
+
+      wrapper.appendChild(btn);
+      wrapper.appendChild(menu);
+
+      var btnSair = Array.from(container.querySelectorAll('button')).find(function (b) {
+        return (b.textContent || '').trim() === 'Sair';
+      });
+      if (btnSair) {
+        container.insertBefore(wrapper, btnSair);
+      } else {
+        container.insertBefore(wrapper, container.firstChild);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', montarMenu);
+    window.addEventListener('load', montarMenu);
+    setInterval(montarMenu, 600);
+  })();
+</script>
+<!-- FIM_MENU_COMPACTO -->
 </body>
 </html>
+
 
 
 
