@@ -2214,6 +2214,85 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       setTimeout(function() { window.print(); }, 350);
     };
   <\/script>
+<style id="estiloFotoAoLadoNome">
+  #studentPhotoInlineWrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+  #studentPhotoInline {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid #ea6a1f;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    background: #f1f5f9;
+    flex-shrink: 0;
+  }
+  #tabStudentName {
+    font-size: 1.55rem !important;
+    line-height: 1.15 !important;
+  }
+  @media (max-width: 640px) {
+    #studentPhotoInline {
+      width: 46px;
+      height: 46px;
+    }
+    #tabStudentName {
+      font-size: 1.2rem !important;
+    }
+  }
+</style>
+<script id="scriptFotoAoLadoNome">
+  (function () {
+    function garantirImgAoLadoDoNome() {
+      var nameEl = document.getElementById('tabStudentName');
+      if (!nameEl) return null;
+
+      var existingImg = document.getElementById('studentPhotoInline');
+      if (existingImg) return existingImg;
+
+      var parent = nameEl.parentElement;
+      if (!parent) return null;
+
+      var img = document.createElement('img');
+      img.id = 'studentPhotoInline';
+      img.alt = 'Foto do estudante';
+      img.style.display = 'none';
+
+      parent.insertBefore(img, nameEl);
+      parent.style.display = 'inline-flex';
+      parent.style.alignItems = 'center';
+      parent.style.gap = '12px';
+      return img;
+    }
+
+    var originalAtualizar = window.atualizarFotoEstudanteUI;
+    window.atualizarFotoEstudanteUI = function (url) {
+      if (typeof originalAtualizar === 'function') {
+        try { originalAtualizar(url); } catch (e) {}
+      }
+      var img = garantirImgAoLadoDoNome();
+      if (!img) return;
+      if (url) {
+        img.src = url + (url.indexOf('?') === -1 ? '?t=' + Date.now() : '');
+        img.style.display = 'block';
+      } else {
+        img.removeAttribute('src');
+        img.style.display = 'none';
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+      garantirImgAoLadoDoNome();
+      if (typeof window.carregarFotoDoEstudanteAtual === 'function') {
+        window.carregarFotoDoEstudanteAtual();
+      }
+    });
+  })();
+</script>
 </body>
 </html>`);
       printWin.document.close();
@@ -2995,8 +3074,88 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     }
   };
 </script>
+<style id="estiloFotoAoLadoNome">
+  #studentPhotoInlineWrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+  #studentPhotoInline {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid #ea6a1f;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    background: #f1f5f9;
+    flex-shrink: 0;
+  }
+  #tabStudentName {
+    font-size: 1.55rem !important;
+    line-height: 1.15 !important;
+  }
+  @media (max-width: 640px) {
+    #studentPhotoInline {
+      width: 46px;
+      height: 46px;
+    }
+    #tabStudentName {
+      font-size: 1.2rem !important;
+    }
+  }
+</style>
+<script id="scriptFotoAoLadoNome">
+  (function () {
+    function garantirImgAoLadoDoNome() {
+      var nameEl = document.getElementById('tabStudentName');
+      if (!nameEl) return null;
+
+      var existingImg = document.getElementById('studentPhotoInline');
+      if (existingImg) return existingImg;
+
+      var parent = nameEl.parentElement;
+      if (!parent) return null;
+
+      var img = document.createElement('img');
+      img.id = 'studentPhotoInline';
+      img.alt = 'Foto do estudante';
+      img.style.display = 'none';
+
+      parent.insertBefore(img, nameEl);
+      parent.style.display = 'inline-flex';
+      parent.style.alignItems = 'center';
+      parent.style.gap = '12px';
+      return img;
+    }
+
+    var originalAtualizar = window.atualizarFotoEstudanteUI;
+    window.atualizarFotoEstudanteUI = function (url) {
+      if (typeof originalAtualizar === 'function') {
+        try { originalAtualizar(url); } catch (e) {}
+      }
+      var img = garantirImgAoLadoDoNome();
+      if (!img) return;
+      if (url) {
+        img.src = url + (url.indexOf('?') === -1 ? '?t=' + Date.now() : '');
+        img.style.display = 'block';
+      } else {
+        img.removeAttribute('src');
+        img.style.display = 'none';
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+      garantirImgAoLadoDoNome();
+      if (typeof window.carregarFotoDoEstudanteAtual === 'function') {
+        window.carregarFotoDoEstudanteAtual();
+      }
+    });
+  })();
+</script>
 </body>
 </html>
+
 
 
 
