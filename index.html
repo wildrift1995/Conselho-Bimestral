@@ -3348,18 +3348,32 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
   (function () {
     var SENHA_FERRAMENTAS = "300820Casa@";
 
-    function montarMenu() {
-      if (document.getElementById('btnMenuFerramentasV3')) return;
+    // Palavras que liberam a visualização do menu Ferramentas
+    var CARGOS_PERMITIDOS = ['diretor', 'vice diretor', 'vice-diretor', 'coordenação', 'coordenacao', 'coordenador'];
 
-      // Remove qualquer versão antiga que possa ter sobrado na tela
-      var antigos = [
-        document.getElementById('menuFerramentasWrapper'),
-        document.getElementById('menuFerramentasWrapperV2')
-      ];
-      antigos.forEach(function (el) {
-        if (el) el.remove();
+    function usuarioTemPermissao() {
+      // 1. Procura no localStorage e sessionStorage (onde a maioria dos logins salva o cargo/usuário)
+      var armazenamento = '';
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          armazenamento += ' ' + (localStorage.getItem(localStorage.key(i)) || '');
+        }
+        for (var j = 0; j < sessionStorage.length; j++) {
+          armazenamento += ' ' + (sessionStorage.getItem(sessionStorage.key(j)) || '');
+        }
+      } catch (e) {}
+
+      // 2. Procura no texto visível do topo da página (header)
+      var headerEl = document.querySelector('header') || document.body;
+      var textoVisivel = (headerEl ? headerEl.innerText : '') + ' ' + armazenamento;
+      textoVisivel = textoVisivel.toLowerCase();
+
+      return CARGOS_PERMITIDOS.some(function (cargo) {
+        return textoVisivel.includes(cargo);
       });
+    }
 
+    function montarMenu() {
       var alvos = [
         'Limpar Alterações',
         'Gerenciar Salas',
@@ -3373,11 +3387,35 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 
       alvos.forEach(function (texto) {
         var el = elementos.find(function (item) {
-          return item.id !== 'btnMenuFerramentasV3' && (item.textContent || '').includes(texto);
+          return item.id !== 'btnMenuFerramentasV4' && (item.textContent || '').includes(texto);
         });
         if (el && !encontrados.includes(el)) {
           encontrados.push(el);
         }
+      });
+
+      var permitido = usuarioTemPermissao();
+      var wrapperExistente = document.getElementById('menuFerramentasWrapperV4');
+
+      // SE NÃO FOR DIRETOR, VICE OU COORDENAÇÃO: esconde tudo
+      if (!permitido) {
+        if (wrapperExistente) wrapperExistente.style.display = 'none';
+        encontrados.forEach(function (el) {
+          el.style.display = 'none';
+        });
+        return;
+      }
+
+      // SE FOR PERMITIDO e o menu já foi montado, garante que está visível
+      if (wrapperExistente) {
+        wrapperExistente.style.display = 'inline-block';
+        return;
+      }
+
+      // Remove versões antigas caso existam
+      ['menuFerramentasWrapper', 'menuFerramentasWrapperV2', 'menuFerramentasWrapperV3'].forEach(function (id) {
+        var antigo = document.getElementById(id);
+        if (antigo) antigo.remove();
       });
 
       if (encontrados.length < 2) return;
@@ -3386,18 +3424,18 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       if (!container) return;
 
       var wrapper = document.createElement('div');
-      wrapper.id = 'menuFerramentasWrapperV3';
+      wrapper.id = 'menuFerramentasWrapperV4';
       wrapper.style.position = 'relative';
       wrapper.style.display = 'inline-block';
 
       var btn = document.createElement('button');
-      btn.id = 'btnMenuFerramentasV3';
+      btn.id = 'btnMenuFerramentasV4';
       btn.type = 'button';
       btn.className = 'inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg shadow-sm transition cursor-pointer';
       btn.innerHTML = '🔒 Ferramentas <span style="font-size:10px;">▼</span>';
 
       var menu = document.createElement('div');
-      menu.id = 'menuFerramentasDropdownV3';
+      menu.id = 'menuFerramentasDropdownV4';
       menu.className = 'hidden absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-2xl p-2 z-50 flex flex-col gap-1.5';
 
       encontrados.forEach(function (b) {
@@ -3454,8 +3492,6 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
   })();
 </script>
 <!-- FIM_MENU_COMPACTO -->
-  
-
 
 
 
