@@ -3346,11 +3346,16 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <!-- INICIO_MENU_COMPACTO -->
 <script>
   (function () {
-    // DEFINA SUA SENHA ABAIXO:
-    var SENHA_FERRAMENTAS = "SUA_SENHA_AQUI";
+    // TROQUE "1234" PELA SUA SENHA:
+    var SENHA_FERRAMENTAS = "1234";
 
     function montarMenu() {
-      if (document.getElementById('btnMenuFerramentas')) return;
+      // Se já existir o botão com senha, não duplica
+      if (document.getElementById('btnMenuFerramentasV2')) return;
+
+      // Remove botão antigo caso exista
+      var antigo = document.getElementById('menuFerramentasWrapper');
+      if (antigo) antigo.remove();
 
       var alvos = [
         'Limpar Alterações',
@@ -3365,7 +3370,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 
       alvos.forEach(function (texto) {
         var el = elementos.find(function (item) {
-          return item.id !== 'btnMenuFerramentas' && (item.textContent || '').includes(texto);
+          return item.id !== 'btnMenuFerramentasV2' && (item.textContent || '').includes(texto);
         });
         if (el && !encontrados.includes(el)) {
           encontrados.push(el);
@@ -3378,18 +3383,19 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       if (!container) return;
 
       var wrapper = document.createElement('div');
-      wrapper.id = 'menuFerramentasWrapper';
+      wrapper.id = 'menuFerramentasWrapperV2';
       wrapper.style.position = 'relative';
       wrapper.style.display = 'inline-block';
 
       var btn = document.createElement('button');
-      btn.id = 'btnMenuFerramentas';
+      btn.id = 'btnMenuFerramentasV2';
       btn.type = 'button';
       btn.className = 'inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg shadow-sm transition cursor-pointer';
-      btn.innerHTML = '⚙️ Ferramentas <span style="font-size:10px;">▼</span>';
+      // O cadeado 🔒 confirma que a versão com senha carregou!
+      btn.innerHTML = '🔒 Ferramentas <span style="font-size:10px;">▼</span>';
 
       var menu = document.createElement('div');
-      menu.id = 'menuFerramentasDropdown';
+      menu.id = 'menuFerramentasDropdownV2';
       menu.className = 'hidden absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-2xl p-2 z-50 flex flex-col gap-1.5';
 
       encontrados.forEach(function (b) {
@@ -3400,30 +3406,25 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         menu.appendChild(b);
       });
 
-      var desbloqueado = false;
-
       btn.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
 
-        // Se o menu já estiver aberto, apenas fecha
+        // Se já estiver aberto, fecha
         if (!menu.classList.contains('hidden')) {
           menu.classList.add('hidden');
           return;
         }
 
-        // Pede a senha se ainda não foi desbloqueado nesta sessão
-        if (!desbloqueado) {
-          var digitada = prompt('Digite a senha para acessar as Ferramentas:');
-          if (digitada === null) return; // Usuário clicou em Cancelar
-          if (digitada !== SENHA_FERRAMENTAS) {
-            alert('Senha incorreta! Acesso negado.');
-            return;
-          }
-          desbloqueado = true;
+        // Pede a senha toda vez que for abrir
+        var digitada = prompt('Digite a senha para acessar as Ferramentas:');
+        if (digitada === null) return;
+        if (digitada !== SENHA_FERRAMENTAS) {
+          alert('Senha incorreta! Acesso negado.');
+          return;
         }
 
-        menu.classList.toggle('hidden');
+        menu.classList.remove('hidden');
       });
 
       document.addEventListener('click', function (e) {
@@ -3453,9 +3454,6 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
   })();
 </script>
 <!-- FIM_MENU_COMPACTO -->
-</body>
-</html>
-
 
 
 
