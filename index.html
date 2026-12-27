@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -2210,6 +2210,19 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       setTimeout(function() { window.print(); }, 350);
     };
   <\/script>
+<script id="bannerFachadaLogin">
+  document.addEventListener('DOMContentLoaded', function () {
+    var card = document.getElementById('loginCard');
+    if (!card || document.getElementById('fotoFachadaTopo')) return;
+
+    var banner = document.createElement('div');
+    banner.id = 'fotoFachadaTopo';
+    banner.style.cssText = 'width:100%;height:150px;overflow:hidden;border-radius:10px;margin-bottom:16px;box-shadow:0 4px 12px rgba(0,0,0,0.15);border:2px solid #ea6a1f;';
+    banner.innerHTML = '<img src="fachada.jpg" alt="Fachada da Escola" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;">';
+
+    card.insertBefore(banner, card.firstChild);
+  });
+</script>
 </body>
 </html>`);
       printWin.document.close();
@@ -2991,8 +3004,22 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     }
   };
 </script>
+<script id="bannerFachadaLogin">
+  document.addEventListener('DOMContentLoaded', function () {
+    var card = document.getElementById('loginCard');
+    if (!card || document.getElementById('fotoFachadaTopo')) return;
+
+    var banner = document.createElement('div');
+    banner.id = 'fotoFachadaTopo';
+    banner.style.cssText = 'width:100%;height:150px;overflow:hidden;border-radius:10px;margin-bottom:16px;box-shadow:0 4px 12px rgba(0,0,0,0.15);border:2px solid #ea6a1f;';
+    banner.innerHTML = '<img src="fachada.jpg" alt="Fachada da Escola" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;">';
+
+    card.insertBefore(banner, card.firstChild);
+  });
+</script>
 </body>
 </html>
+
 
 
 
