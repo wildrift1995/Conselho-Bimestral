@@ -3529,7 +3529,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     const imgs = document.querySelectorAll('img[id^="pmImg_"]');
     imgs.forEach(function(img){
       const idx = img.id.replace('pmImg_', '');
-      const card = img.closest('.flex');
+      const card = img.closest('.rounded-xl') || (img.parentElement && img.parentElement.parentElement);
       if (!card) return;
       const temFoto = img.complete && img.naturalWidth > 0 && img.style.display !== 'none';
       let btn = document.getElementById('pmRm_' + idx);
@@ -3546,11 +3546,12 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       }
       btn.style.display = temFoto ? 'inline-flex' : 'none';
     });
-  }, 600);
+  }, 500);
 })();
 </script>
 </body>
 </html>
+
 
 
 
