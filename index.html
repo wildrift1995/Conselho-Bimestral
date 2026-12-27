@@ -3594,8 +3594,33 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
   }, 500);
 })();
 </script>
+<!-- MOVER_LIMPAR_PARA_FERRAMENTAS -->
+<script>
+(function(){
+  setInterval(function(){
+    var menu = document.getElementById('menuFerramentasDropdown');
+    if (!menu) return;
+    var botoes = document.querySelectorAll('button, a');
+    botoes.forEach(function(el){
+      if (el.id === 'btnMenuFerramentas') return;
+      if (menu.contains(el)) return;
+      var txt = (el.textContent || '').trim();
+      if (txt === 'Limpar Alterações') {
+        el.style.display = 'block';
+        el.style.width = '100%';
+        el.style.textAlign = 'left';
+        el.style.margin = '0';
+        el.style.border = 'none';
+        el.style.borderRadius = '6px';
+        menu.appendChild(el);
+      }
+    });
+  }, 400);
+})();
+</script>
 </body>
 </html>
+
 
 
 
