@@ -3349,20 +3349,29 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     var SENHA_FERRAMENTAS = "300820Casa@";
 
     function ehProfessor() {
-      // Verifica apenas o texto visível da área do topo (onde aparece "Prof. Gabriel" ou "Consulta somente leitura")
       var textoPagina = (document.body ? document.body.innerText : '').toLowerCase();
-
-      if (
+      return (
         textoPagina.includes('consulta somente leitura') ||
         textoPagina.includes('prof.') ||
         textoPagina.includes('prof ')
-      ) {
-        return true;
+      );
+    }
+
+    function protegerLimpar(el) {
+      if ((el.textContent || '').includes('Limpar Alterações') && !el.dataset.protegido) {
+        el.dataset.protegido = 'true';
+        el.addEventListener('click', function (e) {
+          var confirmar = confirm('ATENÇÃO: Tem certeza que deseja LIMPAR TODAS AS ALTERAÇÕES?');
+          if (!confirmar) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          }
+        }, true);
       }
-      return false;
     }
 
     function montarMenu() {
+      // 'Exportar Relatório (PDF)' NÃO está aqui, então fica sempre fora do menu
       var alvos = [
         'Limpar Alterações',
         'Gerenciar Salas',
@@ -3371,59 +3380,77 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         'Carregar / Atualizar Mapões'
       ];
 
+      // Remove versões antigas do wrapper se existirem
+      [
+        'menuFerramentasWrapper',
+        'menuFerramentasWrapperV2',
+        'menuFerramentasWrapperV3',
+        'menuFerramentasWrapperV4',
+        'menuFerramentasWrapperV5',
+        'menuFerramentasWrapperV6'
+      ].forEach(function (id) {
+        var antigo = document.getElementById(id);
+        if (antigo) antigo.remove();
+      });
+
       var elementos = Array.from(document.querySelectorAll('button, a, label'));
       var encontrados = [];
 
       alvos.forEach(function (texto) {
         var el = elementos.find(function (item) {
-          return item.id !== 'btnMenuFerramentasV5' && (item.textContent || '').includes(texto);
+          return item.id !== 'btnMenuFerramentasV7' && (item.textContent || '').includes(texto);
         });
         if (el && !encontrados.includes(el)) {
           encontrados.push(el);
         }
       });
 
-      // Remove qualquer versão antiga do botão (V1, V2, V3, V4)
-      ['menuFerramentasWrapper', 'menuFerramentasWrapperV2', 'menuFerramentasWrapperV3', 'menuFerramentasWrapperV4'].forEach(function (id) {
-        var antigo = document.getElementById(id);
-        if (antigo) antigo.remove();
-      });
+      var wrapper = document.getElementById('menuFerramentasWrapperV7');
+      var menu = document.getElementById('menuFerramentasDropdownV7');
 
-      var wrapperExistente = document.getElementById('menuFerramentasWrapperV5');
-
-      // SE FOR PROFESSOR (aparece "Prof." ou "Consulta somente leitura"): ESCONDE TUDO
+      // Se for professor, esconde o menu Ferramentas e todos os 5 botões (incluindo Limpar Alterações)
       if (ehProfessor()) {
-        if (wrapperExistente) wrapperExistente.style.display = 'none';
+        if (wrapper) wrapper.style.display = 'none';
         encontrados.forEach(function (el) {
           el.style.display = 'none';
         });
         return;
       }
 
-      // Se NÃO for professor e o menu já foi montado, garante que está visível
-      if (wrapperExistente) {
-        wrapperExistente.style.display = 'inline-block';
+      if (encontrados.length === 0) return;
+
+      // Se o menu já existe, garante que está visível e PUXA qualquer botão que tenha sobrado fora
+      if (wrapper && menu) {
+        wrapper.style.display = 'inline-block';
+        encontrados.forEach(function (b) {
+          if (!menu.contains(b)) {
+            b.style.width = '100%';
+            b.style.justifyContent = 'flex-start';
+            b.style.textAlign = 'left';
+            b.style.display = 'inline-flex';
+            protegerLimpar(b);
+            menu.appendChild(b);
+          }
+        });
         return;
       }
-
-      if (encontrados.length < 2) return;
 
       var container = encontrados[0].parentElement;
       if (!container) return;
 
-      var wrapper = document.createElement('div');
-      wrapper.id = 'menuFerramentasWrapperV5';
+      wrapper = document.createElement('div');
+      wrapper.id = 'menuFerramentasWrapperV7';
       wrapper.style.position = 'relative';
       wrapper.style.display = 'inline-block';
 
       var btn = document.createElement('button');
-      btn.id = 'btnMenuFerramentasV5';
+      btn.id = 'btnMenuFerramentasV7';
       btn.type = 'button';
       btn.className = 'inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg shadow-sm transition cursor-pointer';
       btn.innerHTML = '🔒 Ferramentas <span style="font-size:10px;">▼</span>';
 
-      var menu = document.createElement('div');
-      menu.id = 'menuFerramentasDropdownV5';
+      menu = document.createElement('div');
+      menu.id = 'menuFerramentasDropdownV7';
       menu.className = 'hidden absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-2xl p-2 z-50 flex flex-col gap-1.5';
 
       encontrados.forEach(function (b) {
@@ -3431,6 +3458,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         b.style.justifyContent = 'flex-start';
         b.style.textAlign = 'left';
         b.style.display = 'inline-flex';
+        protegerLimpar(b);
         menu.appendChild(b);
       });
 
@@ -3476,12 +3504,10 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 
     document.addEventListener('DOMContentLoaded', montarMenu);
     window.addEventListener('load', montarMenu);
-    setInterval(montarMenu, 600);
+    setInterval(montarMenu, 500);
   })();
 </script>
 <!-- FIM_MENU_COMPACTO -->
-
-
 
 
 
