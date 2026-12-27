@@ -3022,6 +3022,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <script id="scriptFotoAoLadoNome">
   (function () {
     var ultimoNomeCarregado = '';
+    var fotoValidaParaNome = '';
 
     function garantirImgGrande() {
       var existingImg = document.getElementById('studentPhotoInline');
@@ -3046,18 +3047,26 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         wrapper.style.gap = '18px';
         wrapper.insertBefore(existingImg, cardContainer);
       }
-
       return existingImg;
     }
 
     var originalAtualizar = window.atualizarFotoEstudanteUI;
     window.atualizarFotoEstudanteUI = function (url) {
+      var nomeAtual = (document.getElementById('tabStudentName')?.textContent || '').trim();
+      var img = garantirImgGrande();
+
+      // Impede que um erro atrasado apague uma foto já carregada para este mesmo aluno
+      if (!url && fotoValidaParaNome && fotoValidaParaNome === nomeAtual) {
+        return;
+      }
+
       if (typeof originalAtualizar === 'function') {
         try { originalAtualizar(url); } catch (e) {}
       }
-      var img = garantirImgGrande();
       if (!img) return;
+
       if (url) {
+        fotoValidaParaNome = nomeAtual;
         img.src = url + (url.indexOf('?') === -1 ? '?t=' + Date.now() : '');
         img.style.display = 'block';
       } else {
@@ -3071,9 +3080,10 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       if (!el) return;
       var nomeAtual = (el.textContent || '').trim();
       if (!nomeAtual || nomeAtual === ultimoNomeCarregado) return;
-      ultimoNomeCarregado = nomeAtual;
 
-      // Limpa a foto anterior imediatamente para não ficar presa de outro aluno
+      ultimoNomeCarregado = nomeAtual;
+      fotoValidaParaNome = '';
+
       var img = document.getElementById('studentPhotoInline');
       if (img) {
         img.removeAttribute('src');
@@ -3085,9 +3095,26 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       }
     }
 
+    function abrirModalGerenciadorFotos() {
+      if (typeof window.abrirGerenciadorFotos === 'function') { window.abrirGerenciadorFotos(); return; }
+      if (typeof window.openPhotoManager === 'function') { window.openPhotoManager(); return; }
+      if (typeof window.pmAbrirModal === 'function') { window.pmAbrirModal(); return; }
+      if (typeof window.pmRenderizar === 'function') { window.pmRenderizar(); }
+
+      var modal = document.getElementById('photosManagerModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+        return;
+      }
+    }
+
     function garantirBotaoGerenciadorFotos() {
-      if (document.getElementById('btnAbrirGerenciadorFotos')) return;
-      // Procura o botão "Baixar Portal com Dados Salvos" ou "Carregar / Atualizar Mapões (.xlsx)" na tela inicial
+      var existente = document.getElementById('btnAbrirGerenciadorFotos');
+      if (existente) {
+        existente.onclick = abrirModalGerenciadorFotos;
+        return;
+      }
       var botoes = Array.from(document.querySelectorAll('button'));
       var alvo = botoes.find(function (b) {
         var t = (b.textContent || '');
@@ -3098,30 +3125,21 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       var btn = document.createElement('button');
       btn.id = 'btnAbrirGerenciadorFotos';
       btn.type = 'button';
-      btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition shadow-sm';
+      btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition shadow-sm cursor-pointer';
       btn.innerHTML = '📷 Gerenciar Fotos';
-      btn.onclick = function () {
-        if (typeof window.abrirGerenciadorFotos === 'function') {
-          window.abrirGerenciadorFotos();
-        } else {
-          var modal = document.getElementById('photoManagerModal');
-          if (modal) modal.classList.remove('hidden');
-        }
-      };
+      btn.onclick = abrirModalGerenciadorFotos;
       alvo.parentElement.insertBefore(btn, alvo);
     }
 
-    function iniciarObservadores() {
+    function iniciar() {
       garantirImgGrande();
       garantirBotaoGerenciadorFotos();
       verificarTrocaDeAluno();
 
       var tabName = document.getElementById('tabStudentName');
       if (tabName) {
-        var obs = new MutationObserver(verificarTrocaDeAluno);
-        obs.observe(tabName, { childList: true, characterData: true, subtree: true });
+        new MutationObserver(verificarTrocaDeAluno).observe(tabName, { childList: true, characterData: true, subtree: true });
       }
-      // Checagem extra caso o DOM mude via innerHTML ou re-render
       setInterval(function () {
         garantirBotaoGerenciadorFotos();
         verificarTrocaDeAluno();
@@ -3129,14 +3147,15 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', iniciarObservadores);
+      document.addEventListener('DOMContentLoaded', iniciar);
     } else {
-      iniciarObservadores();
+      iniciar();
     }
   })();
 </script>
 </body>
 </html>
+
 
 
 
