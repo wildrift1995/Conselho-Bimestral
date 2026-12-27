@@ -2576,7 +2576,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 
       const client = getClient();
       pmAlunosAtuais.forEach((al, i) => {
-        const chave = gerarChaveFoto(al.turma, 'Nº ' + String(al.numero).padStart(2, '0') + ' — ' + al.nome);
+        const chave = window.obterChaveFotoEstudante(al.nome);
         const { data: pub } = client.storage.from('fotos-estudantes').getPublicUrl(chave + '.jpg');
         const imgId = 'pmImg_' + i;
 
@@ -2606,7 +2606,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       const client = getClient();
       if (!file || !al || !client) return;
 
-      const chave = gerarChaveFoto(al.turma, 'Nº ' + String(al.numero).padStart(2, '0') + ' — ' + al.nome);
+      const chave = window.obterChaveFotoEstudante(al.nome);
       const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
       const filePath = chave + '.' + ext;
 
@@ -2661,7 +2661,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         }
 
         const al = pmAlunosAtuais[idx];
-        const chave = gerarChaveFoto(al.turma, 'Nº ' + String(al.numero).padStart(2, '0') + ' — ' + al.nome);
+        const chave = window.obterChaveFotoEstudante(al.nome);
         const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
         const filePath = chave + '.' + ext;
 
@@ -3065,6 +3065,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 </body>
 </html>
+
 
 
 
