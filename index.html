@@ -3380,7 +3380,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     }
 
     function ehBotaoAlvo(el) {
-      if (!el || el.id === 'btnMenuFerramentasV8') return false;
+      if (!el || el.id === 'btnMenuFerramentasV9') return false;
       var txt = normalizar(el.textContent);
       if (!txt || txt.includes('exportar relatorio') || txt.includes('sair') || txt.includes('ferramentas')) {
         return false;
@@ -3390,12 +3390,12 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         txt.includes('gerenciar salas') ||
         txt.includes('gerenciar fotos') ||
         txt.includes('baixar portal') ||
-        txt.includes('carregar') && txt.includes('mapoes')
+        (txt.includes('carregar') && txt.includes('mapoes'))
       );
     }
 
     function montarMenu() {
-      // Remove versões antigas do wrapper
+      // Remove wrappers antigos APENAS se forem de versões anteriores (V1 a V8)
       [
         'menuFerramentasWrapper',
         'menuFerramentasWrapperV2',
@@ -3403,17 +3403,18 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         'menuFerramentasWrapperV4',
         'menuFerramentasWrapperV5',
         'menuFerramentasWrapperV6',
-        'menuFerramentasWrapperV7'
+        'menuFerramentasWrapperV7',
+        'menuFerramentasWrapperV8'
       ].forEach(function (id) {
         var antigo = document.getElementById(id);
         if (antigo) antigo.remove();
       });
 
+      var wrapper = document.getElementById('menuFerramentasWrapperV9');
+      var menu = document.getElementById('menuFerramentasDropdownV9');
+
       var elementos = Array.from(document.querySelectorAll('button, a, label, [role="button"]'));
       var encontrados = elementos.filter(ehBotaoAlvo);
-
-      var wrapper = document.getElementById('menuFerramentasWrapperV8');
-      var menu = document.getElementById('menuFerramentasDropdownV8');
 
       // Se for professor, esconde tudo
       if (ehProfessor()) {
@@ -3424,9 +3425,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         return;
       }
 
-      if (encontrados.length === 0) return;
-
-      // Se o menu já existe, garante que qualquer botão alvo fora dele seja puxado para dentro
+      // Se o menu já existe, apenas garante que está visível e que qualquer botão novo entra nele
       if (wrapper && menu) {
         wrapper.style.display = 'inline-block';
         encontrados.forEach(function (b) {
@@ -3437,28 +3436,33 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
             b.style.display = 'inline-flex';
             protegerLimpar(b);
             menu.appendChild(b);
+          } else {
+            b.style.display = 'inline-flex';
           }
         });
         return;
       }
 
+      if (encontrados.length === 0) return;
+
       var container = encontrados[0].parentElement;
       if (!container) return;
 
       wrapper = document.createElement('div');
-      wrapper.id = 'menuFerramentasWrapperV8';
+      wrapper.id = 'menuFerramentasWrapperV9';
       wrapper.style.position = 'relative';
       wrapper.style.display = 'inline-block';
 
       var btn = document.createElement('button');
-      btn.id = 'btnMenuFerramentasV8';
+      btn.id = 'btnMenuFerramentasV9';
       btn.type = 'button';
       btn.className = 'inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg shadow-sm transition cursor-pointer';
       btn.innerHTML = '🔒 Ferramentas <span style="font-size:10px;">▼</span>';
 
       menu = document.createElement('div');
-      menu.id = 'menuFerramentasDropdownV8';
-      menu.className = 'hidden absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-2xl p-2 z-50 flex flex-col gap-1.5';
+      menu.id = 'menuFerramentasDropdownV9';
+      menu.style.display = 'none';
+      menu.className = 'absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-2xl p-2 z-50 flex-col gap-1.5';
 
       encontrados.forEach(function (b) {
         b.style.width = '100%';
@@ -3473,8 +3477,9 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         e.preventDefault();
         e.stopPropagation();
 
-        if (!menu.classList.contains('hidden')) {
-          menu.classList.add('hidden');
+        // Se já estiver aberto, fecha
+        if (menu.style.display === 'flex') {
+          menu.style.display = 'none';
           return;
         }
 
@@ -3485,15 +3490,19 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
           return;
         }
 
-        menu.classList.remove('hidden');
+        menu.style.display = 'flex';
       });
 
       document.addEventListener('click', function (e) {
-        if (!wrapper.contains(e.target)) menu.classList.add('hidden');
+        if (!wrapper.contains(e.target)) {
+          menu.style.display = 'none';
+        }
       });
 
       menu.addEventListener('click', function () {
-        setTimeout(function () { menu.classList.add('hidden'); }, 150);
+        setTimeout(function () {
+          menu.style.display = 'none';
+        }, 150);
       });
 
       wrapper.appendChild(btn);
@@ -3511,11 +3520,10 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 
     document.addEventListener('DOMContentLoaded', montarMenu);
     window.addEventListener('load', montarMenu);
-    setInterval(montarMenu, 400);
+    setInterval(montarMenu, 500);
   })();
 </script>
 <!-- FIM_MENU_COMPACTO -->
-
 
 
 
