@@ -3115,25 +3115,8 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     }
 
     function garantirBotaoGerenciadorFotos() {
-      var existente = document.getElementById('btnAbrirGerenciadorFotos');
-      if (existente) {
-        existente.onclick = abrirModalGerenciadorFotos;
-        return;
-      }
-      var botoes = Array.from(document.querySelectorAll('button'));
-      var alvo = botoes.find(function (b) {
-        var t = (b.textContent || '');
-        return t.indexOf('Carregar / Atualizar Map') !== -1 || t.indexOf('Baixar Portal com Dados') !== -1;
-      });
-      if (!alvo || !alvo.parentElement) return;
-
-      var btn = document.createElement('button');
-      btn.id = 'btnAbrirGerenciadorFotos';
-      btn.type = 'button';
-      btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition shadow-sm cursor-pointer';
-      btn.innerHTML = '📷 Gerenciar Fotos';
-      btn.onclick = abrirModalGerenciadorFotos;
-      alvo.parentElement.insertBefore(btn, alvo);
+      var extra = document.getElementById('btnAbrirGerenciadorFotos');
+      if (extra) extra.remove();
     }
 
     function iniciar() {
@@ -3160,6 +3143,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 </body>
 </html>
+
 
 
 
