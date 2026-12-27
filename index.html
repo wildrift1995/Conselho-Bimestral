@@ -3002,46 +3002,52 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 <style id="estiloFotoAoLadoNome">
   #studentPhotoInline {
-    width: 56px;
-    height: 56px;
-    border-radius: 12px;
+    width: 100px;
+    height: 100px;
+    border-radius: 16px;
     object-fit: cover;
-    border: 2px solid #ea6a1f;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    border: 3px solid #ea6a1f;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.14);
     background: #f1f5f9;
     flex-shrink: 0;
   }
-  #tabStudentName {
-    font-size: 1.55rem !important;
-    line-height: 1.15 !important;
-  }
   @media (max-width: 640px) {
-    #studentPhotoInline { width: 46px; height: 46px; }
-    #tabStudentName { font-size: 1.2rem !important; }
+    #studentPhotoInline {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+    }
   }
 </style>
 <script id="scriptFotoAoLadoNome">
   (function () {
-    function garantirImgAoLadoDoNome() {
-      var nameEl = document.getElementById('tabStudentName');
-      if (!nameEl) return null;
-
+    function garantirImgGrande() {
       var existingImg = document.getElementById('studentPhotoInline');
-      if (existingImg) return existingImg;
+      var coordBar = document.getElementById('coordEditBar');
+      if (!coordBar) return null;
 
-      var parent = nameEl.parentElement;
-      if (!parent) return null;
+      // Encontra o container que envolve o h1 "NOME DO ESTUDANTE" e a barra de editar
+      var cardContainer = coordBar.parentElement;
+      if (!cardContainer) return null;
 
-      var img = document.createElement('img');
-      img.id = 'studentPhotoInline';
-      img.alt = 'Foto do estudante';
-      img.style.display = 'none';
+      if (!existingImg) {
+        existingImg = document.createElement('img');
+        existingImg.id = 'studentPhotoInline';
+        existingImg.alt = 'Foto do estudante';
+        existingImg.style.display = 'none';
+      }
 
-      parent.insertBefore(img, nameEl);
-      parent.style.display = 'inline-flex';
-      parent.style.alignItems = 'center';
-      parent.style.gap = '12px';
-      return img;
+      // Garante que a imagem fique na esquerda, dentro do bloco do nome grande
+      var wrapper = cardContainer.parentElement || cardContainer;
+      if (existingImg.parentElement !== wrapper) {
+        wrapper.style.display = 'flex';
+        wrapper.style.alignItems = 'center';
+        wrapper.style.justifyContent = 'center';
+        wrapper.style.gap = '18px';
+        wrapper.insertBefore(existingImg, cardContainer);
+      }
+
+      return existingImg;
     }
 
     var originalAtualizar = window.atualizarFotoEstudanteUI;
@@ -3049,7 +3055,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       if (typeof originalAtualizar === 'function') {
         try { originalAtualizar(url); } catch (e) {}
       }
-      var img = garantirImgAoLadoDoNome();
+      var img = garantirImgGrande();
       if (!img) return;
       if (url) {
         img.src = url + (url.indexOf('?') === -1 ? '?t=' + Date.now() : '');
@@ -3061,7 +3067,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
     };
 
     document.addEventListener('DOMContentLoaded', function () {
-      garantirImgAoLadoDoNome();
+      garantirImgGrande();
       if (typeof window.carregarFotoDoEstudanteAtual === 'function') {
         window.carregarFotoDoEstudanteAtual();
       }
@@ -3070,6 +3076,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 </body>
 </html>
+
 
 
 
