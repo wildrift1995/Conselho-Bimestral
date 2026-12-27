@@ -2300,12 +2300,13 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       }
     };
 
-    window.obterChaveFotoEstudante = function() {
-      const nomeRaw = (document.getElementById('tabStudentName')?.textContent || 'aluno').trim();
-      const turmaRaw = (typeof currentTurma !== 'undefined' && currentTurma) ? String(currentTurma) : 'geral';
-      return (turmaRaw + '_' + nomeRaw)
+    window.obterChaveFotoEstudante = function(nomeForcado) {
+      let nomeRaw = (nomeForcado || document.getElementById('tabStudentName')?.textContent || 'aluno').trim();
+      nomeRaw = nomeRaw.replace(/^N[º°o]?\s*\d+\s*[—\-–]?\s*/i, '').trim();
+      return nomeRaw
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-zA-Z0-9_-]/g, '_')
+        .replace(/[^a-zA-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
         .toLowerCase();
     };
 
@@ -2364,17 +2365,21 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         return;
       }
 
-      const imgTest = new Image();
-      const { data: dJpg } = client.storage.from('fotos-estudantes').getPublicUrl(chaveLimpa + '.jpg');
-      imgTest.onload = () => window.atualizarFotoEstudanteUI(dJpg.publicUrl);
-      imgTest.onerror = () => {
-        const imgPng = new Image();
-        const { data: dPng } = client.storage.from('fotos-estudantes').getPublicUrl(chaveLimpa + '.png');
-        imgPng.onload = () => window.atualizarFotoEstudanteUI(dPng.publicUrl);
-        imgPng.onerror = () => window.atualizarFotoEstudanteUI(null);
-        imgPng.src = dPng.publicUrl;
-      };
-      imgTest.src = dJpg.publicUrl;
+            const exts = ['.jpg', '.jpeg', '.png', '.webp'];
+      let idxExt = 0;
+      function tentarProximaExtensao() {
+        if (idxExt >= exts.length) {
+          window.atualizarFotoEstudanteUI(null);
+          return;
+        }
+        const ext = exts[idxExt++];
+        const { data } = client.storage.from('fotos-estudantes').getPublicUrl(chaveLimpa + ext);
+        const imgTest = new Image();
+        imgTest.onload = () => window.atualizarFotoEstudanteUI(data.publicUrl);
+        imgTest.onerror = tentarProximaExtensao;
+        imgTest.src = data.publicUrl + '?t=' + Date.now();
+      }
+      tentarProximaExtensao();
     };
 
     (function observarTrocaEstudanteFoto() {
@@ -3065,6 +3070,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 </body>
 </html>
+
 
 
 
