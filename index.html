@@ -3346,6 +3346,9 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <!-- INICIO_MENU_COMPACTO -->
 <script>
   (function () {
+    // DEFINA SUA SENHA ABAIXO:
+    var SENHA_FERRAMENTAS = "SUA_SENHA_AQUI";
+
     function montarMenu() {
       if (document.getElementById('btnMenuFerramentas')) return;
 
@@ -3397,9 +3400,29 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         menu.appendChild(b);
       });
 
+      var desbloqueado = false;
+
       btn.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
+
+        // Se o menu já estiver aberto, apenas fecha
+        if (!menu.classList.contains('hidden')) {
+          menu.classList.add('hidden');
+          return;
+        }
+
+        // Pede a senha se ainda não foi desbloqueado nesta sessão
+        if (!desbloqueado) {
+          var digitada = prompt('Digite a senha para acessar as Ferramentas:');
+          if (digitada === null) return; // Usuário clicou em Cancelar
+          if (digitada !== SENHA_FERRAMENTAS) {
+            alert('Senha incorreta! Acesso negado.');
+            return;
+          }
+          desbloqueado = true;
+        }
+
         menu.classList.toggle('hidden');
       });
 
@@ -3432,6 +3455,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <!-- FIM_MENU_COMPACTO -->
 </body>
 </html>
+
 
 
 
