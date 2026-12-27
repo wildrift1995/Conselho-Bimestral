@@ -2464,7 +2464,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
         .toLowerCase();
     }
 
-    function window.obterChaveFotoEstudante(al.nome) {
+    function gerarChaveFoto(turma, nome) {
       return (String(turma || 'geral') + '_' + String(nome || 'aluno'))
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-zA-Z0-9_-]/g, '_')
@@ -3155,6 +3155,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 </body>
 </html>
+
 
 
 
