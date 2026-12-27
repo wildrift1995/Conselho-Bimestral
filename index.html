@@ -3534,15 +3534,15 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       const temFoto = img.complete && img.naturalWidth > 0 && img.style.display !== 'none';
       let btn = document.getElementById('pmRm_' + idx);
       if (!btn) {
-        const label = card.querySelector('label');
-        if (!label) return;
+        const alvo = card.querySelector('label') || Array.from(card.querySelectorAll('button')).find(function(b){ return /enviar/i.test(b.textContent || ''); });
+        if (!alvo) return;
         btn = document.createElement('button');
         btn.id = 'pmRm_' + idx;
         btn.type = 'button';
         btn.innerHTML = '🗑️ Remover';
         btn.className = 'ml-1 inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded cursor-pointer transition';
         btn.onclick = function(){ window.pmRemoverFoto(parseInt(idx, 10)); };
-        label.insertAdjacentElement('afterend', btn);
+        alvo.insertAdjacentElement('afterend', btn);
       }
       btn.style.display = temFoto ? 'inline-flex' : 'none';
     });
@@ -3551,6 +3551,7 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 </script>
 </body>
 </html>
+
 
 
 
