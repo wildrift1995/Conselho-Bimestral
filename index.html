@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -2706,6 +2706,45 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       setStatus(msg, naoEncontrados.length > 0 && ok === 0);
       event.target.value = '';
     };
+
+    window.pmRemoverFoto = async function(index) {
+      const al = pmAlunosAtuais[index];
+      const client = getClient();
+      if (!al || !client) return;
+
+      const confirmar = confirm('Tem certeza que deseja remover a foto de ' + al.nome + '?');
+      if (!confirmar) return;
+
+      const chave = window.obterChaveFotoEstudante(al.nome);
+      const caminhos = [
+        chave + '.jpg',
+        chave + '.png',
+        chave + '.jpeg',
+        chave + '.webp'
+      ];
+
+      try {
+        setStatus('Removendo foto de ' + al.nome + '...');
+        const { error } = await client.storage.from('fotos-estudantes').remove(caminhos);
+        if (error) throw error;
+
+        localStorage.removeItem('foto_estudante_' + chave);
+
+        const img = document.getElementById('pmImg_' + index);
+        if (img) {
+          img.removeAttribute('src');
+          img.style.display = 'none';
+          if (img.nextElementSibling) img.nextElementSibling.style.display = 'block';
+        }
+        const rmBtn = document.getElementById('pmRm_' + index);
+        if (rmBtn) rmBtn.classList.add('hidden');
+
+        setStatus('🗑️ Foto de ' + al.nome + ' removida com sucesso!');
+      } catch (err) {
+        console.error(err);
+        setStatus('Erro ao remover foto de ' + al.nome + ': ' + (err.message || err), true);
+      }
+    };
   })();
 </script>
 <!-- ==================== FIM GERENCIADOR DE FOTOS ==================== -->
@@ -3346,170 +3385,99 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 <!-- INICIO_MENU_COMPACTO -->
 <script>
   (function () {
-    var SENHA_FERRAMENTAS = "300820Casa@";
-
-    function normalizar(txt) {
-      return (txt || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .trim();
-    }
-
-    function ehProfessor() {
-      var textoPagina = normalizar(document.body ? document.body.innerText : '');
-      return (
-        textoPagina.includes('consulta somente leitura') ||
-        textoPagina.includes('prof.') ||
-        textoPagina.includes('prof ')
-      );
-    }
-
-    function protegerLimpar(el) {
-      var txt = normalizar(el.textContent);
-      if (txt.includes('limpar') && txt.includes('altera') && !el.dataset.protegido) {
-        el.dataset.protegido = 'true';
-        el.addEventListener('click', function (e) {
-          var confirmar = confirm('ATENÇÃO: Tem certeza que deseja LIMPAR TODAS AS ALTERAÇÕES?');
-          if (!confirmar) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-          }
-        }, true);
-      }
-    }
-
-    function ehBotaoAlvo(el) {
-      if (!el || el.id === 'btnMenuFerramentasV9') return false;
-      var txt = normalizar(el.textContent);
-      if (!txt || txt.includes('exportar relatorio') || txt.includes('sair') || txt.includes('ferramentas')) {
-        return false;
-      }
-      return (
-        (txt.includes('limpar') && txt.includes('altera')) ||
-        txt.includes('gerenciar salas') ||
-        txt.includes('gerenciar fotos') ||
-        txt.includes('baixar portal') ||
-        (txt.includes('carregar') && txt.includes('mapoes'))
-      );
-    }
+    // DEFINA SUA SENHA ABAIXO:
+    var SENHA_FERRAMENTAS = "SUA_SENHA_AQUI";
 
     function montarMenu() {
-      // Remove wrappers antigos APENAS se forem de versões anteriores (V1 a V8)
-      [
-        'menuFerramentasWrapper',
-        'menuFerramentasWrapperV2',
-        'menuFerramentasWrapperV3',
-        'menuFerramentasWrapperV4',
-        'menuFerramentasWrapperV5',
-        'menuFerramentasWrapperV6',
-        'menuFerramentasWrapperV7',
-        'menuFerramentasWrapperV8'
-      ].forEach(function (id) {
-        var antigo = document.getElementById(id);
-        if (antigo) antigo.remove();
+      if (document.getElementById('btnMenuFerramentas')) return;
+
+      var alvos = [
+        'Limpar Alterações',
+        'Gerenciar Salas',
+        'Gerenciar Fotos',
+        'Baixar Portal com Dados Salvos',
+        'Carregar / Atualizar Mapões'
+      ];
+
+      var elementos = Array.from(document.querySelectorAll('button, a, label'));
+      var encontrados = [];
+
+      alvos.forEach(function (texto) {
+        var el = elementos.find(function (item) {
+          return item.id !== 'btnMenuFerramentas' && (item.textContent || '').includes(texto);
+        });
+        if (el && !encontrados.includes(el)) {
+          encontrados.push(el);
+        }
       });
 
-      var wrapper = document.getElementById('menuFerramentasWrapperV9');
-      var menu = document.getElementById('menuFerramentasDropdownV9');
-
-      var elementos = Array.from(document.querySelectorAll('button, a, label, [role="button"]'));
-      var encontrados = elementos.filter(ehBotaoAlvo);
-
-      // Se for professor, esconde tudo
-      if (ehProfessor()) {
-        if (wrapper) wrapper.style.display = 'none';
-        encontrados.forEach(function (el) {
-          el.style.display = 'none';
-        });
-        return;
-      }
-
-      // Se o menu já existe, apenas garante que está visível e que qualquer botão novo entra nele
-      if (wrapper && menu) {
-        wrapper.style.display = 'inline-block';
-        encontrados.forEach(function (b) {
-          if (!menu.contains(b)) {
-            b.style.width = '100%';
-            b.style.justifyContent = 'flex-start';
-            b.style.textAlign = 'left';
-            b.style.display = 'inline-flex';
-            protegerLimpar(b);
-            menu.appendChild(b);
-          } else {
-            b.style.display = 'inline-flex';
-          }
-        });
-        return;
-      }
-
-      if (encontrados.length === 0) return;
+      if (encontrados.length < 2) return;
 
       var container = encontrados[0].parentElement;
       if (!container) return;
 
-      wrapper = document.createElement('div');
-      wrapper.id = 'menuFerramentasWrapperV9';
+      var wrapper = document.createElement('div');
+      wrapper.id = 'menuFerramentasWrapper';
       wrapper.style.position = 'relative';
       wrapper.style.display = 'inline-block';
 
       var btn = document.createElement('button');
-      btn.id = 'btnMenuFerramentasV9';
+      btn.id = 'btnMenuFerramentas';
       btn.type = 'button';
       btn.className = 'inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg shadow-sm transition cursor-pointer';
-      btn.innerHTML = '🔒 Ferramentas <span style="font-size:10px;">▼</span>';
+      btn.innerHTML = '⚙️ Ferramentas <span style="font-size:10px;">▼</span>';
 
-      menu = document.createElement('div');
-      menu.id = 'menuFerramentasDropdownV9';
-      menu.style.display = 'none';
-      menu.className = 'absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-2xl p-2 z-50 flex-col gap-1.5';
+      var menu = document.createElement('div');
+      menu.id = 'menuFerramentasDropdown';
+      menu.className = 'hidden absolute right-0 mt-2 w-72 bg-white border border-slate-200 rounded-xl shadow-2xl p-2 z-50 flex flex-col gap-1.5';
 
       encontrados.forEach(function (b) {
         b.style.width = '100%';
         b.style.justifyContent = 'flex-start';
         b.style.textAlign = 'left';
         b.style.display = 'inline-flex';
-        protegerLimpar(b);
         menu.appendChild(b);
       });
+
+      var desbloqueado = false;
 
       btn.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
 
-        // Se já estiver aberto, fecha
-        if (menu.style.display === 'flex') {
-          menu.style.display = 'none';
+        // Se o menu já estiver aberto, apenas fecha
+        if (!menu.classList.contains('hidden')) {
+          menu.classList.add('hidden');
           return;
         }
 
-        var digitada = prompt('Digite a senha para acessar as Ferramentas:');
-        if (digitada === null) return;
-        if (digitada.trim() !== SENHA_FERRAMENTAS) {
-          alert('Senha incorreta! Acesso negado.');
-          return;
+        // Pede a senha se ainda não foi desbloqueado nesta sessão
+        if (!desbloqueado) {
+          var digitada = prompt('Digite a senha para acessar as Ferramentas:');
+          if (digitada === null) return; // Usuário clicou em Cancelar
+          if (digitada !== SENHA_FERRAMENTAS) {
+            alert('Senha incorreta! Acesso negado.');
+            return;
+          }
+          desbloqueado = true;
         }
 
-        menu.style.display = 'flex';
+        menu.classList.toggle('hidden');
       });
 
       document.addEventListener('click', function (e) {
-        if (!wrapper.contains(e.target)) {
-          menu.style.display = 'none';
-        }
+        if (!wrapper.contains(e.target)) menu.classList.add('hidden');
       });
 
       menu.addEventListener('click', function () {
-        setTimeout(function () {
-          menu.style.display = 'none';
-        }, 150);
+        setTimeout(function () { menu.classList.add('hidden'); }, 150);
       });
 
       wrapper.appendChild(btn);
       wrapper.appendChild(menu);
 
       var btnSair = Array.from(container.querySelectorAll('button')).find(function (b) {
-        return normalizar(b.textContent) === 'sair';
+        return (b.textContent || '').trim() === 'Sair';
       });
       if (btnSair) {
         container.insertBefore(wrapper, btnSair);
@@ -3520,10 +3488,31 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 
     document.addEventListener('DOMContentLoaded', montarMenu);
     window.addEventListener('load', montarMenu);
-    setInterval(montarMenu, 500);
+    setInterval(montarMenu, 600);
   })();
 </script>
 <!-- FIM_MENU_COMPACTO -->
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
