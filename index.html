@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -3618,8 +3618,47 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
   }, 400);
 })();
 </script>
+<!-- RESTRINGIR_FERRAMENTAS_CARGO -->
+<script>
+(function(){
+  function normalizar(txt) {
+    return (txt || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  }
+
+  function usuarioEhGestao() {
+    var badge = document.getElementById('userRoleBadge');
+    if (!badge) return false;
+    var cargo = normalizar(badge.textContent);
+    if (!cargo) return false;
+    return (
+      cargo.indexOf('diretor') !== -1 ||
+      cargo.indexOf('direcao') !== -1 ||
+      cargo.indexOf('vice') !== -1 ||
+      cargo.indexOf('coordena') !== -1
+    );
+  }
+
+  function atualizarVisibilidadeFerramentas() {
+    var permitido = usuarioEhGestao();
+    var wrapper = document.getElementById('menuFerramentasWrapper');
+    var btn = document.getElementById('btnMenuFerramentas');
+    var menu = document.getElementById('menuFerramentasDropdown');
+
+    if (wrapper) wrapper.style.display = permitido ? '' : 'none';
+    if (btn) btn.style.display = permitido ? '' : 'none';
+    if (!permitido && menu) menu.style.display = 'none';
+  }
+
+  setInterval(atualizarVisibilidadeFerramentas, 400);
+})();
+</script>
 </body>
 </html>
+
 
 
 
