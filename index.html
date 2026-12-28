@@ -3663,8 +3663,108 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
   setInterval(atualizarVisibilidadeFerramentas, 400);
 })();
 </script>
+<!-- BOTAO_REMOVER_TODAS_FOTOS -->
+<script>
+(function(){
+  if (window.__pmRemoverTodasAtivo) return;
+  window.__pmRemoverTodasAtivo = true;
+
+  function obterClientSupabase() {
+    if (typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient;
+    if (window.supabaseClient) return window.supabaseClient;
+    if (typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function' && typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_KEY !== 'undefined') {
+      window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      return window.supabaseClient;
+    }
+    return null;
+  }
+
+  window.pmRemoverTodasFotosSala = async function() {
+    try {
+      const imgs = Array.from(document.querySelectorAll('img[id^="pmImg_"]')).filter(function(img){
+        return img.complete && img.naturalWidth > 0 && img.style.display !== 'none' && img.src && img.src.includes('/fotos-estudantes/');
+      });
+
+      if (imgs.length === 0) {
+        alert('Nenhuma foto encontrada nesta sala para remover.');
+        return;
+      }
+
+      if (!confirm('Tem certeza que deseja remover TODAS as ' + imgs.length + ' foto(s) desta sala?\n\nEssa ação não pode ser desfeita.')) {
+        return;
+      }
+
+      const client = obterClientSupabase();
+      if (!client) {
+        alert('Cliente Supabase não encontrado.');
+        return;
+      }
+
+      let caminhos = [];
+      imgs.forEach(function(img){
+        const parte = decodeURIComponent(img.src.split('/fotos-estudantes/')[1].split('?')[0]);
+        if (parte) caminhos.push(parte);
+      });
+      caminhos = Array.from(new Set(caminhos));
+
+      if (typeof setStatus === 'function') setStatus('Removendo ' + caminhos.length + ' foto(s)...');
+      const { error } = await client.storage.from('fotos-estudantes').remove(caminhos);
+      if (error) throw error;
+
+      // Atualiza a tela e limpa o cache local de cada aluno da sala
+      imgs.forEach(function(img){
+        const idx = img.id.replace('pmImg_', '');
+        const al = (typeof pmAlunosAtuais !== 'undefined' && pmAlunosAtuais[idx]) ? pmAlunosAtuais[idx] : null;
+        if (typeof window.obterChaveFotoEstudante === 'function' && al) {
+          localStorage.removeItem('foto_estudante_' + window.obterChaveFotoEstudante(al.nome));
+        }
+        img.removeAttribute('src');
+        img.style.display = 'none';
+        if (img.nextElementSibling) img.nextElementSibling.style.display = 'block';
+        const btn = document.getElementById('pmRm_' + idx);
+        if (btn) btn.style.display = 'none';
+      });
+
+      if (typeof setStatus === 'function') setStatus(caminhos.length + ' foto(s) removida(s) com sucesso!');
+      alert(caminhos.length + ' foto(s) removida(s) com sucesso!');
+    } catch (e) {
+      alert('Erro ao remover fotos em lote: ' + (e && e.message ? e.message : e));
+    }
+  };
+
+  setInterval(function(){
+    if (document.getElementById('btnRemoverTodasFotos')) return;
+    const elementos = Array.from(document.querySelectorAll('label, button'));
+    const alvo = elementos.find(function(el){
+      return /subir v[aá]rias fotos/i.test(el.textContent || '');
+    });
+    if (!alvo || !alvo.parentElement) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'btnRemoverTodasFotos';
+    btn.type = 'button';
+    btn.innerHTML = '🗑️ Remover Todas';
+    btn.className = 'inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg shadow-sm transition cursor-pointer';
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      window.pmRemoverTodasFotosSala();
+    });
+
+    // Garante que os dois botões fiquem alinhados lado a lado
+    if (!alvo.parentElement.classList.contains('flex')) {
+      alvo.parentElement.classList.add('flex', 'items-center', 'gap-2', 'flex-wrap');
+    } else if (!alvo.parentElement.classList.contains('gap-2')) {
+      alvo.parentElement.classList.add('gap-2');
+    }
+
+    alvo.insertAdjacentElement('beforebegin', btn);
+  }, 500);
+})();
+</script>
 </body>
 </html>
+
 
 
 
