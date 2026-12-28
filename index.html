@@ -3711,7 +3711,6 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       const { error } = await client.storage.from('fotos-estudantes').remove(caminhos);
       if (error) throw error;
 
-      // Atualiza a tela e limpa o cache local de cada aluno da sala
       imgs.forEach(function(img){
         const idx = img.id.replace('pmImg_', '');
         const al = (typeof pmAlunosAtuais !== 'undefined' && pmAlunosAtuais[idx]) ? pmAlunosAtuais[idx] : null;
@@ -3734,10 +3733,14 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
 
   setInterval(function(){
     if (document.getElementById('btnRemoverTodasFotos')) return;
-    const elementos = Array.from(document.querySelectorAll('label, button'));
-    const alvo = elementos.find(function(el){
+
+    const spans = Array.from(document.querySelectorAll('span'));
+    const spanAlvo = spans.find(function(el){
       return /subir v[aá]rias fotos/i.test(el.textContent || '');
     });
+    if (!spanAlvo) return;
+
+    const alvo = spanAlvo.closest('label, button') || spanAlvo.parentElement;
     if (!alvo || !alvo.parentElement) return;
 
     const btn = document.createElement('button');
@@ -3751,19 +3754,14 @@ alert(`✅ Notas e faltas de ${st.name} atualizadas com sucesso!`);
       window.pmRemoverTodasFotosSala();
     });
 
-    // Garante que os dois botões fiquem alinhados lado a lado
-    if (!alvo.parentElement.classList.contains('flex')) {
-      alvo.parentElement.classList.add('flex', 'items-center', 'gap-2', 'flex-wrap');
-    } else if (!alvo.parentElement.classList.contains('gap-2')) {
-      alvo.parentElement.classList.add('gap-2');
-    }
-
+    alvo.parentElement.classList.add('flex', 'items-center', 'gap-2', 'flex-wrap');
     alvo.insertAdjacentElement('beforebegin', btn);
   }, 500);
 })();
 </script>
 </body>
 </html>
+
 
 
 
